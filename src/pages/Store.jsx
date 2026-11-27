@@ -24,7 +24,7 @@ export default function Store() {
 
   return (
     <>
-      <PageHeader title="MOBA Store" subtitle="Wear the crest. Memorabilia from the Mwiri Old Boys Association. Order online, pay on delivery." image="/gallery/mwiri-today/campus-crane-sculpture.webp" position="50% 40%" />
+      <PageHeader title="MOBA Store" subtitle="Wear the crest. Memorabilia from the Mwiri Old Boys Association. Order online, pay on delivery or pay MOBA directly by MTN MoMoPay or Airtel Pay." image="/gallery/mwiri-today/campus-crane-sculpture.webp" position="50% 40%" />
 
       <div className="max-w-6xl mx-auto px-4 mt-10">
         <p className="mb-6 text-sm text-ink/75">Prefer to give directly? <Link to="/donate" className="font-medium text-brand underline">Donate to a MOBA project</Link>.</p>
@@ -78,7 +78,7 @@ export default function Store() {
               <p className="text-sm text-ink/70 mt-1 flex-1">{p.variant || p.blurb}</p>
               {(comingSoon || preorder) && (
                 <p className="mt-2 text-sm font-medium text-brand">
-                  {p.expected || (comingSoon ? 'Coming soon' : 'Pre-order now. Pay on delivery when it arrives.')}
+                  {p.expected || (comingSoon ? 'Coming soon' : 'Pre-order now. Pay when it arrives, or pay now.')}
                 </p>
               )}
               {sizes.length > 0 && !unavailable && (

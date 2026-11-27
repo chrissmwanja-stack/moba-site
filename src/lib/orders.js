@@ -1,6 +1,7 @@
 import { getSite } from './siteContent.js'
 import { dbEnabled, insertRow, orNull } from './db.js'
 import { notifyAdmin } from './forms.js'
+import { paymentColumns, paymentLines } from './orderPayment.js'
 
 // Orders are emailed to the admin through Web3Forms (no backend of our own).
 // Put the access key in a .env.local file:  VITE_WEB3FORMS_KEY=your-key
@@ -15,7 +16,7 @@ function buildMessage(o) {
     `Order ${o.ref}`,
     '',
     ...lines,
-    `Total: UGX ${o.total.toLocaleString('en-UG')} (PAY ON DELIVERY)`,
+    ...paymentLines(o.paymentOption, o.customer, o.total),
     ...(o.items.some(i => i.preorder) ? ['Contains PRE-ORDER items: confirm the delivery date with the customer.'] : []),
     '',
     `Name: ${o.customer.name}`,
@@ -43,6 +44,7 @@ export async function submitOrder(order) {
       notes: orNull(c.notes),
       items: order.items.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
       total_ugx: order.total,
+      ...paymentColumns(order.paymentOption, c, orNull),
     })
     if (saved.ok) {
       notifyAdmin({ subject: `New MOBA store order ${order.ref}`, from_name: c.name, name: c.name, email: c.email, message })

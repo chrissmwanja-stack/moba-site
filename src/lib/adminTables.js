@@ -24,12 +24,17 @@ export const TABS = [
     id: 'orders', table: 'orders', label: 'Store orders', empty: 'No orders yet.',
     statuses: ['new', 'confirmed', 'delivered', 'cancelled'],
     title: r => `${r.ref}: ${r.name}`,
-    summary: r => `${ugx(r.total_ugx)}, pay on delivery`,
+    summary: r => r.payment_option === 'merchant_code'
+      ? `${ugx(r.total_ugx)}, paid now via ${r.payment_method || 'merchant code'}: verify reference`
+      : `${ugx(r.total_ugx)}, pay on delivery`,
     fields: [
       ['Phone', r => r.phone], ['Email', r => r.email], ['Cohort', r => r.cohort],
       ['Delivery address', r => r.address], ['Notes', r => r.notes],
       ['Items', r => list(r.items).map(i => `${i.qty} x ${i.name} (${ugx(i.price)})`).join('\n')],
       ['Total', r => ugx(r.total_ugx)],
+      ['Payment', r => r.payment_option === 'merchant_code' ? 'Paid now by merchant code (verify before confirming)' : 'Pay on delivery'],
+      ['Payment method', r => r.payment_method], ['Payment reference / transaction ID', r => r.payment_reference],
+      ['Payer phone', r => r.payment_phone],
     ],
   },
   {

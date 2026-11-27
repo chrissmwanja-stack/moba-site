@@ -5,6 +5,7 @@ import OrderForm from '../components/OrderForm.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { ugx } from '../lib/format.js'
 import { hasPreorder } from '../lib/cart.js'
+import { isPayNow } from '../lib/orderPayment.js'
 
 export default function Cart() {
   const { items, setQty, remove, total, clear } = useCart()
@@ -20,7 +21,9 @@ export default function Cart() {
           <p className="mt-4 text-ink/70">
             {placed.fallback
               ? 'Your email app should have opened with the order. Please press Send so we receive it.'
-              : placed.preorder
+              : placed.paidNow
+                ? 'We have received your order and payment reference. MOBA will verify the payment and call you to confirm delivery.' + (placed.preorder ? ' It includes pre-order items, so we will give you the delivery date once they arrive.' : '')
+                : placed.preorder
                 ? 'We have received your order. It includes pre-order items, so we will call you with the delivery date once they arrive. You pay on delivery.'
                 : 'We have received your order and will call you to confirm delivery. You pay on delivery.'}
           </p>
@@ -58,15 +61,15 @@ export default function Cart() {
                 </li>
               ))}
               <li className="p-4 flex justify-between font-bold">
-                <span>Total (pay on delivery)</span><span className="text-brand">{ugx(total)}</span>
+                <span>Total</span><span className="text-brand">{ugx(total)}</span>
               </li>
             </ul>
             {hasPreorder(items) && (
               <p className="rounded-md bg-gold/20 p-4 text-sm text-ink">
-                Your cart has pre-order items. We will call you with a delivery date once they arrive, and you pay on delivery, as for every MOBA store order.
+                Your cart has pre-order items. We will call you with a delivery date once they arrive. You can pay on delivery, or pay now with mobile money at checkout.
               </p>
             )}
-            <OrderForm items={items} total={total} onSuccess={r => { setPlaced({ ...r, preorder: hasPreorder(items) }); clear() }} />
+            <OrderForm items={items} total={total} onSuccess={r => { setPlaced({ ...r, paidNow: isPayNow(r.paymentOption), preorder: hasPreorder(items) }); clear() }} />
           </div>
         )}
       </section>
