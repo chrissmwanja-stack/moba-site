@@ -53,7 +53,7 @@ export default function OrderForm({ items, total, onSuccess }) {
 
       <fieldset className="space-y-2">
         <legend className="font-semibold text-lg text-brand mb-2">How would you like to pay?</legend>
-        {choice(PAY_ON_DELIVERY, 'Pay on delivery', 'No payment on this page. You pay when your order is delivered.')}
+        {choice(PAY_ON_DELIVERY, 'Pay on delivery', 'Pay when your order is delivered.')}
         {choice(PAY_MERCHANT_CODE, 'Pay MOBA now with mobile money', 'Pay to the MOBA MTN MoMoPay or Airtel Pay merchant code, then enter your transaction reference.')}
       </fieldset>
 
@@ -80,11 +80,11 @@ export default function OrderForm({ items, total, onSuccess }) {
       {/* honeypot: hidden from people, bots fill it */}
       <input type="text" tabIndex={-1} autoComplete="off" value={bot} onChange={e => setBot(e.target.value)}
         className="hidden" aria-hidden="true" />
-      <p className="text-sm text-ink/70">
-        {payNow
-          ? 'Submitting this form sends your order and payment reference to MOBA. We verify the payment against the merchant account, then confirm your order.'
-          : <>No online payment. You pay <strong>on delivery</strong>.</>}
-      </p>
+      {payNow && (
+        <p className="text-sm text-ink/70">
+          Submitting this form sends your order and payment reference to MOBA. We verify the payment against the merchant account, then confirm your order.
+        </p>
+      )}
       {error && <p role="alert" className="text-sm bg-gold/20 border border-gold rounded-md p-3">{error}</p>}
       <button disabled={busy} className="w-full bg-brand text-white font-semibold py-3 rounded-md hover:bg-brand-dark disabled:opacity-60">
         {busy ? 'Sending…' : payNow ? `Submit order & payment details · ${ugx(total)}` : `Place order · ${ugx(total)} on delivery`}

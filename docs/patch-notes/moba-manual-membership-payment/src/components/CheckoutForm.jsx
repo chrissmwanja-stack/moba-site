@@ -107,7 +107,7 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
             <li><strong>Airtel Money:</strong> dial *185# · merchant code <strong>4365142</strong></li>
             <li><strong>Bank transfer:</strong> Standard Chartered · account name <strong>Mwiri Old Boys Association</strong> · account number <strong>0102886324900</strong></li>
           </ul>
-          <p className="mt-3 text-ink/70">MOBA will verify your payment before confirming membership. No online payment is processed on this site.</p>
+          <p className="mt-3 text-ink/70">MOBA will verify your payment before confirming membership. </p>
         </div>
       )}
       {kind === 'subscription' && (
