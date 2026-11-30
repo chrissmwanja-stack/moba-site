@@ -1,10 +1,14 @@
 import { Link } from 'react-router-dom'
 import HomeNewsCard from '../components/HomeNewsCard.jsx'
-import { site } from '../data/content.js'
 import { useContent } from '../lib/siteContent.js'
 import { newsAndEvents, newsPath } from '../lib/news.js'
-import { campusGallery } from '../data/projectSpotlights.js'
+import { campusGallery, spotlightForProject } from '../data/projectSpotlights.js'
+import ProjectCard from '../components/ProjectCard.jsx'
+import { sortProjects } from '../lib/projects.js'
 import { useBackground } from '../lib/useBackground.js'
+
+// How many project cards the home page shows (current work first; the rest is on the Projects page).
+const HOME_PROJECTS = 3
 
 function SectionIntro({ eyebrow, title, link, linkText = 'Explore more', dark = false }) {
   return (
@@ -73,7 +77,7 @@ export default function Home() {
           style={{ backgroundImage: 'linear-gradient(90deg, #0a2a5e 0%, #0a2a5e 34%, rgba(10,42,94,0.82) 50%, rgba(10,42,94,0.15) 80%, rgba(10,42,94,0) 100%)' }} />
         <div className="mx-auto w-full max-w-6xl px-4 py-16 md:py-20">
           <div className="flex max-w-155 flex-col gap-6 text-white">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.28em] text-gold">{site.fullName}</p>
+            <p className="text-[13px] font-semibold uppercase tracking-[0.28em] text-gold">Old Boys of Busoga College Mwiri</p>
             <h1 className="font-display text-[40px] font-bold leading-[1.08] md:text-6xl">One Heritage.<br />Many Generations.<br /><span className="text-gold">A Stronger Mwiri.</span></h1>
             <div className="h-0.75 w-16 bg-gold" aria-hidden="true" />
             <p className="text-lg leading-relaxed text-white/90">{about.promise}</p>
@@ -99,6 +103,21 @@ export default function Home() {
         </section>
       )}
 
+      {/* About MOBA */}
+      <section className="mt-16 bg-brand-dark py-14 text-white md:mt-20 md:py-20">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-[0.85fr_1.15fr] md:items-end md:gap-16">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">Who we are</p>
+            <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">A brotherhood built to last.</h2>
+            <div className="mt-5 h-0.75 w-16 bg-gold" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-lg leading-relaxed text-white/80">{about.summary}</p>
+            <Link to="/about" className="mt-5 inline-flex items-center gap-2 font-semibold text-gold underline underline-offset-4 decoration-gold/50 hover:decoration-gold">Discover MOBA <span aria-hidden="true">→</span></Link>
+          </div>
+        </div>
+      </section>
+
       {/* Upcoming events */}
       {upcoming.length > 0 && (
         <section className="mt-16 bg-[#eef2f7] py-14 md:mt-20 md:py-20">
@@ -123,27 +142,12 @@ export default function Home() {
         </section>
       )}
 
-      {/* About MOBA */}
-      <section className="mt-16 bg-brand-dark py-14 text-white md:mt-20 md:py-20">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-[0.85fr_1.15fr] md:items-end md:gap-16">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-gold">Who we are</p>
-            <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-white md:text-5xl">A brotherhood built to last.</h2>
-            <div className="mt-5 h-0.75 w-16 bg-gold" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-lg leading-relaxed text-white/80">{about.summary}</p>
-            <Link to="/about" className="mt-5 inline-flex items-center gap-2 font-semibold text-gold underline underline-offset-4 decoration-gold/50 hover:decoration-gold">Discover MOBA <span aria-hidden="true">→</span></Link>
-          </div>
-        </div>
-      </section>
-
       {/* Mwiri today: campus photos */}
       {campusGallery.length > 0 && (
         <section className="mt-16 py-6 md:mt-20">
           <div className="mx-auto max-w-6xl px-4">
             <div className="rounded-md border-b-4 border-gold bg-brand-dark p-6 md:p-8">
-              <SectionIntro dark eyebrow="The Hill today" title="Mwiri today" link="/gallery" linkText="Browse the photo gallery" />
+              <SectionIntro dark eyebrow="The Hill today" title="Life on the Hill" link="/gallery" linkText="Browse the photo gallery" />
               <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:mt-10 lg:grid-cols-4 md:gap-5">
                 {campusGallery.slice(0, 8).map((photo, i) => (
                   <Link key={photo.src} to="/gallery" className={`group relative aspect-4/3 overflow-hidden rounded-md bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${i >= 6 ? 'hidden lg:block' : ''}`}>
@@ -161,7 +165,7 @@ export default function Home() {
       {strip.length > 0 && (
         <section className="mt-16 bg-[#eef2f7] py-14 md:mt-20 md:py-20">
           <div className="mx-auto max-w-6xl px-4">
-            <SectionIntro eyebrow="In pictures" title="Life on the Hill" link="/gallery" linkText="Explore the gallery" />
+            <SectionIntro eyebrow="In pictures" title="Old Boys together" link="/gallery" linkText="Explore the gallery" />
             <div className="mt-8 grid grid-cols-2 gap-4 md:mt-10 md:grid-cols-3 md:gap-6">
               {strip.map((p, i) => (
                 <Link key={p.id} to="/gallery" className={`group relative aspect-4/3 overflow-hidden rounded-md bg-brand/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${i === 2 ? 'hidden md:block' : ''}`}>
@@ -181,18 +185,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-4">
             <SectionIntro eyebrow="Building Mwiri together" title="Progress with purpose" link="/projects" linkText="View all projects" />
             <div className="mt-8 grid gap-5 md:mt-10 md:grid-cols-2 xl:grid-cols-3">
-              {projects.slice(0, 3).map(p => (
-                <article key={p.title} className="overflow-hidden rounded-md border border-brand/10 border-t-4 border-t-gold bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                  <div className="aspect-2/1 overflow-hidden bg-linear-to-br from-brand/10 to-gold/25">
-                    {p.image ? <img src={p.image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center font-display text-lg italic text-brand/70">MOBA project</div>}
-                  </div>
-                  <div className="p-5 md:p-6">
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">{p.year}{p.status && ` · ${p.status}`}</p>
-                    <h3 className="mt-2 font-display text-2xl font-semibold leading-snug text-brand">{p.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-brand/70">{p.summary}</p>
-                  </div>
-                </article>
-              ))}
+              {sortProjects(projects).slice(0, HOME_PROJECTS).map(p => <ProjectCard key={p.title} project={{ ...p, spotlight: spotlightForProject(p) }} />)}
             </div>
           </div>
         </section>

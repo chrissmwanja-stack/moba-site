@@ -98,6 +98,7 @@ export const SECTIONS = [
       { key: 'year', label: 'Year', type: 'number', required: true },
       { key: 'status', label: 'Status', type: 'select', options: ['Ongoing', 'Completed', 'Planned'], required: true, help: 'Only ongoing projects appear on the Donate page.' },
       { key: 'summary', label: 'Summary', type: 'textarea', rows: 3, required: true },
+      { key: 'funder', label: 'Funded by', type: 'text', help: 'Optional. Who paid for it, e.g. the Solida Cohort. Shown on the project card.' },
       { key: 'image', label: 'Picture', type: 'image', folder: 'projects', maxSide: 1200 },
       { key: 'spotlightId', type: 'hidden' },
       { key: 'spotlightImages', label: 'Spotlight images', type: 'spotlightImages', help: 'Add at least one image to create a project spotlight. Existing spotlight images appear here for editing. Remove all images to turn off the spotlight.' },

@@ -32,6 +32,7 @@ export default function HomeNewsCard({ item }) {
           <h3 className="mt-3 font-display text-[22px] font-semibold leading-[1.18] text-brand md:text-[25px]">
             {item.title}
           </h3>
+          {item.excerpt && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-brand/70">{item.excerpt}</p>}
           <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand underline underline-offset-4 decoration-brand/50 group-hover:decoration-brand">
             Read more <span aria-hidden="true">→</span>
           </span>
