@@ -127,11 +127,19 @@ export default function Admin() {
   }
 
   async function remove(row) {
-    if (!window.confirm(`Delete "${tab.title(row)}" permanently${tab.files ? ', including its files' : ''}? This cannot be undone.`)) return
+    const isMember = tab.id === 'register'
+    const warning = isMember
+      ? ' This also removes their login, profile and any contributions they sent, so they can register again from scratch. Store orders and other submissions are kept.'
+      : ''
+    if (!window.confirm(`Delete "${tab.title(row)}" permanently${tab.files ? ', including its files' : ''}?${warning} This cannot be undone.`)) return
     if (tab.files && Array.isArray(row.files) && row.files.length) {
       await supabase.storage.from('member-contributions').remove(row.files.map(f => f.path))
     }
-    const { error } = await supabase.from(tab.table).delete().eq('id', row.id)
+    // Members go through moba_delete_member() so the login is removed too; deleting only the register row
+    // would leave the email registered and stop the person applying again.
+    const { error } = isMember
+      ? await supabase.rpc('moba_delete_member', { p_member_id: row.id })
+      : await supabase.from(tab.table).delete().eq('id', row.id)
     if (error) { setNotice(`Could not delete: ${error.message}`); return }
     setRows(r => ({ ...r, [tabId]: r[tabId].filter(x => x.id !== row.id) }))
     loadCounts()
