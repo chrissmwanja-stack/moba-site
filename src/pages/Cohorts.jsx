@@ -70,7 +70,7 @@ function ClassPanel({ year, group, schoolYears }) {
             in the {year} cohort, or help you start the group.
           </p>
           <Link
-            to={`/update-details?cohort=${year}`}
+            to={`/member/login?mode=signup&cohort=${year}`}
             className="mt-4 inline-block bg-gold text-brand-dark font-semibold px-5 py-2.5 rounded-md hover:brightness-110"
           >
             Register in the {year} cohort

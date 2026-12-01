@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { site } from "../data/content";
 import { sendForm } from "../lib/forms";
 import { toYear, orNull } from "../lib/db";
+import { supabase } from "../lib/supabase";
 
 const HELP_OPTIONS = [
   "Mentoring current students",
@@ -35,6 +36,21 @@ export default function UpdateDetails() {
   const [status, setStatus] = useState("idle"); // idle | sending | done | error
   const [errors, setErrors] = useState({});
   const [help, setHelp] = useState([]);
+  // Members create their MOBA account first. Signed-in members skip this step; anyone else confirms they have one.
+  const [hasAccount, setHasAccount] = useState(false);
+  const [accountEmail, setAccountEmail] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let live = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (live && data?.session) {
+        setAccountEmail(data.session.user?.email || "");
+        setHasAccount(true);
+      }
+    });
+    return () => { live = false; };
+  }, []);
 
   const toggleHelp = (opt) =>
     setHelp((h) => (h.includes(opt) ? h.filter((x) => x !== opt) : [...h, opt]));
@@ -92,12 +108,53 @@ export default function UpdateDetails() {
       <div className="mx-auto max-w-2xl px-4 py-20">
         <h1 className="text-3xl font-bold text-brand">Thank you. We have your details.</h1>
         <p className="mt-4 text-lg text-brand-dark/80">
-          The association secretary will add you to the member register and may contact you to
-          confirm. You can send an update at any time by filling in this form again.
+          The association secretary will match these details to your MOBA account and may contact
+          you to confirm. You can send an update at any time by filling in this form again.
+        </p>
+        <p className="mt-4 text-brand-dark/80">
+          Not created your account yet? Please{" "}
+          <Link to="/member/login?mode=signup" className="font-semibold text-gold-dark underline">create your MOBA account</Link>{" "}
+          with the same email address so we can link the two.
         </p>
         <Link to="/" className="mt-8 inline-block font-semibold text-gold-dark underline">
           Back to the home page
         </Link>
+      </div>
+    );
+  }
+
+  if (!hasAccount) {
+    const signup = `/member/login?mode=signup${prefillCohort ? `&cohort=${prefillCohort}` : ""}`;
+    return (
+      <div>
+        <section className="bg-brand px-4 py-14 text-white">
+          <div className="mx-auto max-w-3xl">
+            <h1 className="text-3xl font-bold sm:text-4xl">Create your MOBA account first</h1>
+            <p className="mt-4 max-w-2xl text-lg text-white/85">
+              Every Old Boy starts with a member account. It is how the secretary verifies you and
+              issues your permanent MOBA number and digital card.
+            </p>
+          </div>
+        </section>
+        <div className="mx-auto max-w-3xl space-y-6 px-4 py-12">
+          <ol className="list-decimal space-y-2 pl-6 text-brand-dark/90">
+            <li>Create your account with your name, cohort, house and email.</li>
+            <li>Confirm your email using the link we send you.</li>
+            <li>Come back here and send the rest of your details, using the same email.</li>
+          </ol>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to={signup} className="rounded-md bg-gold px-6 py-3 font-semibold text-brand-dark hover:brightness-110">
+              Create your MOBA account
+            </Link>
+            <Link to="/member/login" className="font-semibold text-brand underline">I already have an account: sign in</Link>
+          </div>
+          <p className="text-sm text-brand-dark/70">
+            Already created your account?{" "}
+            <button type="button" onClick={() => setHasAccount(true)} className="font-semibold text-brand underline">
+              Continue to the form
+            </button>
+          </p>
+        </div>
       </div>
     );
   }
@@ -130,8 +187,8 @@ export default function UpdateDetails() {
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field label="Email" required>
-            <input name="email" type="email" autoComplete="email" className={field} />
+          <Field label="Email" required hint="Use the same email as your MOBA account so we can match your details to it.">
+            <input name="email" type="email" autoComplete="email" defaultValue={accountEmail} className={field} />
             {errors.email && <p role="alert" className="mt-1 text-sm text-red-700">{errors.email}</p>}
           </Field>
           <Field label="Phone or WhatsApp" hint="Include the country code, for example +256.">

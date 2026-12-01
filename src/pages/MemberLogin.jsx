@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
 import { houses } from '../data/content.js'
@@ -21,7 +21,10 @@ function Field({ label, hint, children }) {
 }
 
 export default function MemberLogin() {
-  const [mode, setMode] = useState('signin') // signin | signup | forgot
+  const [params] = useSearchParams()
+  // Links such as /member/login?mode=signup&cohort=2001 open the create-account form, with the cohort filled in.
+  const [mode, setMode] = useState(params.get('mode') === 'signup' ? 'signup' : 'signin') // signin | signup | forgot
+  const prefillCohort = (params.get('cohort') || '').replace(/\D/g, '').slice(0, 4)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -95,7 +98,7 @@ export default function MemberLogin() {
         position="50% 55%"
         subtitle={mode === 'signup'
           ? 'Register once. After the secretary verifies your details you get your permanent MOBA number and digital card.'
-          : 'Sign in to see your MOBA membership card.'}
+          : 'Sign in to see your MOBA membership card. New here? Create your account first.'}
       />
       <section className="mx-auto max-w-md px-4 py-14 md:py-16">
         {/* Staff sign-in lives here, off to the side, so the public header stays uncluttered */}
@@ -108,7 +111,7 @@ export default function MemberLogin() {
             <Field label="Full name"><input name="name" required minLength={2} maxLength={120} autoComplete="name" className={field} /></Field>
             <Field label="Phone (optional)"><input name="phone" type="tel" maxLength={30} autoComplete="tel" className={field} /></Field>
             <Field label="Your cohort (year your class started S1)" hint="If your class started S1 in 2001 and finished S6 in 2006, your cohort is 2001.">
-              <input name="cohort" required inputMode="numeric" maxLength={4} placeholder="e.g. 2001" className={field} />
+              <input name="cohort" required inputMode="numeric" maxLength={4} placeholder="e.g. 2001" defaultValue={prefillCohort} className={field} />
             </Field>
             <Field label="Your house" hint="Required. It is part of your MOBA number. If you were in more than one house, choose your first.">
               <select name="house" required defaultValue="" className={field}>
@@ -148,6 +151,18 @@ export default function MemberLogin() {
             {mode !== 'signin' && <p><button type="button" onClick={() => switchTo('signin')} className="text-brand underline">Back to sign in</button></p>}
           </div>
         </form>
+
+        {mode === 'signin' && (
+          <div className="mt-6 rounded-md border border-gold bg-gold/15 p-5 text-sm">
+            <h2 className="font-display text-lg font-semibold text-brand">First time here? Create your MOBA account</h2>
+            <p className="mt-1 text-ink/80">
+              Every Old Boy starts with an account. It is how the secretary verifies you and issues your permanent MOBA number and digital card.
+            </p>
+            <button type="button" onClick={() => switchTo('signup')} className="mt-3 inline-flex rounded-sm bg-brand px-5 py-2.5 font-semibold text-white hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
+              Create your account →
+            </button>
+          </div>
+        )}
       </section>
     </>
   )

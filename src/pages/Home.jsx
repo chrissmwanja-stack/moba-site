@@ -196,11 +196,11 @@ export default function Home() {
         <div className="overflow-hidden rounded-md border-b-4 border-brand-dark bg-gold px-6 py-12 text-center text-brand-dark md:px-12 md:py-16">
           <p className="text-xs font-bold uppercase tracking-[0.28em] text-brand-dark/70">Your place is here</p>
           <h2 className="mx-auto mt-3 max-w-3xl font-display text-4xl font-bold leading-tight md:text-5xl">Keep the brotherhood moving forward.</h2>
-          <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-brand-dark/75">Join the association, enrol for funeral cover, support a project, or keep your details up to date.</p>
+          <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-brand-dark/75">Join the association, enrol for funeral cover, support a project, or create your MOBA member account.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/membership" className="rounded-sm bg-brand-dark px-6 py-3 font-semibold text-white hover:bg-brand">Become a member</Link>
             <Link to="/projects" className="rounded-sm border border-brand-dark/50 px-6 py-3 font-semibold text-brand-dark hover:bg-brand-dark/10">Support a project</Link>
-            <Link to="/update-details" className="rounded-sm border border-brand-dark/50 px-6 py-3 font-semibold text-brand-dark hover:bg-brand-dark/10">Update your details</Link>
+            <Link to="/member/login?mode=signup" className="rounded-sm border border-brand-dark/50 px-6 py-3 font-semibold text-brand-dark hover:bg-brand-dark/10">Create your account</Link>
           </div>
         </div>
       </section>

@@ -150,7 +150,7 @@ export default function Membership() {
           total={tier.price}
         />
         <p className="mt-4 text-sm text-ink/70">
-          Already a member? <Link to="/update-details" className="font-semibold text-brand underline">Update your details</Link> so we can keep the register current.
+          Already a member? <Link to="/member/login?mode=signup" className="font-semibold text-brand underline">Create your MOBA account</Link> so we can verify you and issue your membership card.
         </p>
       </section>}
     </>
