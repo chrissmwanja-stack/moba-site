@@ -146,7 +146,7 @@ export default function Membership() {
         <CheckoutForm
           key={tier.id}
           kind="subscription"
-          items={[{ id: tier.id, name: tier.name, price: tier.price, qty: 1 }]}
+          items={[{ id: tier.id, name: tier.name, price: tier.price, period: tier.period, qty: 1 }]}
           total={tier.price}
         />
         <p className="mt-4 text-sm text-ink/70">

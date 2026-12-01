@@ -41,11 +41,11 @@ export const TABS = [
     id: 'membership', table: 'membership_applications', label: 'Membership', empty: 'No membership applications yet.',
     statuses: ['new', 'contacted', 'paid', 'rejected'],
     title: r => r.name,
-    summary: r => `${r.plan_name}, ${ugx(r.amount_ugx)}`,
+    summary: r => `${r.plan_name}, ${ugx(r.amount_ugx)}${r.payment_method === 'Already paid' ? ', already paid' : ''}`,
     fields: [
       ['Plan', r => r.plan_name], ['Amount', r => ugx(r.amount_ugx)],
       ['Phone', r => r.phone], ['Email', r => r.email], ['Cohort', r => r.cohort],
-      ['Payment method', r => r.payment_method], ['Payment reference / transaction ID', r => r.payment_reference],
+      ['Payment method', r => r.payment_method], ['Payment reference / details', r => r.payment_reference],
       ['Payer phone', r => r.payment_phone],
     ],
   },

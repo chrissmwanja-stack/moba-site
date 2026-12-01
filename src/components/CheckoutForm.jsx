@@ -10,6 +10,9 @@ const field = 'w-full border border-ink/50 rounded-md px-3 py-2 focus:outline-no
 // kind: 'order' (store) or 'subscription' (membership)
 // With a payment backend (VITE_PAYMENT_API_URL) this sends people to pay online.
 // Without one it sends the details to the association as an application instead of a dead-end error.
+// Plain-language term for each membership plan, shown in the "You are paying for" box.
+const PERIOD_LABELS = { year: 'covers one year', 'one-off': 'one-off payment, valid for life' }
+
 export default function CheckoutForm({ kind, items, total, needsAddress = false, onSuccess }) {
   // Membership uses MOBA's published manual payment methods; checkout integrations remain for other purchases.
   const online = kind !== 'subscription' && Boolean(PAYMENT_API_URL)
@@ -20,6 +23,8 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
   const [done, setDone] = useState(null)
 
   const set = k => e => setForm({ ...form, [k]: e.target.value })
+  // Members who paid earlier (before registering on the site) pick "Already paid" instead of a payment method.
+  const alreadyPaid = kind === 'subscription' && form.payment_method === 'Already paid'
 
   async function submit(e) {
     e.preventDefault()
@@ -51,7 +56,7 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
           cohort: orNull(form.cohort),
           payment_method: orNull(form.payment_method),
           payment_reference: orNull(form.payment_reference),
-          payment_phone: orNull(form.payment_phone),
+          payment_phone: orNull(alreadyPaid ? '' : form.payment_phone),
         },
       } : undefined,
       fields: {
@@ -64,7 +69,7 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
         Cohort: form.cohort,
         ...(kind === 'subscription' ? {
           'Payment method': form.payment_method,
-          'Payment reference / transaction ID': form.payment_reference,
+          [alreadyPaid ? 'Already paid: when and how' : 'Payment reference / transaction ID']: form.payment_reference,
           'Payer phone (if different)': form.payment_phone,
         } : {}),
         ...(needsAddress ? { Address: form.address } : {}),
@@ -83,7 +88,9 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
           {done.fallback
             ? 'Your email app should have opened with your application. Please press Send so we receive it.'
             : kind === 'subscription'
-              ? 'We have received your application and payment reference. MOBA will verify the payment and contact you to confirm your membership.'
+              ? (alreadyPaid
+                ? 'We have received your application. MOBA will check your earlier payment against its records and contact you to confirm your membership.'
+                : 'We have received your application and payment reference. MOBA will verify the payment and contact you to confirm your membership.')
               : 'We have received your application and will contact you with payment instructions.'}
         </p>
       </div>
@@ -92,6 +99,13 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
 
   return (
     <form onSubmit={submit} className="bg-white rounded-lg shadow p-6 space-y-4">
+      {kind === 'subscription' && items[0] && (
+        <div className="rounded-md border border-brand/25 bg-brand/5 p-4 text-sm" aria-label="What you are paying for">
+          <p className="font-semibold text-brand">You are paying for</p>
+          <p className="mt-1 text-ink"><strong>{items[0].name}</strong>{items[0].period && PERIOD_LABELS[items[0].period] ? `, ${PERIOD_LABELS[items[0].period]}` : ''} · <strong>{ugx(total)}</strong></p>
+          <p className="mt-1 text-ink/70">This is your MOBA membership payment. If this is not the plan you want, choose another plan above.</p>
+        </div>
+      )}
       <h3 className="font-semibold text-lg text-brand">Your details</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <input required placeholder="Full name" autoComplete="name" className={field} value={form.name} onChange={set('name')} />
@@ -99,7 +113,7 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
         <input required type="email" placeholder="Email" autoComplete="email" className={field} value={form.email} onChange={set('email')} />
         <input required placeholder="Cohort (e.g. 2001)" className={field} value={form.cohort} onChange={set('cohort')} />
       </div>
-      {kind === 'subscription' && <PaymentInstructions amount={total} />}
+      {kind === 'subscription' && !alreadyPaid && <PaymentInstructions amount={total} />}
       {kind === 'subscription' && (
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium text-ink">How did you pay?
@@ -108,14 +122,21 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
               <option value="MTN MoMoPay">MTN MoMoPay</option>
               <option value="Airtel Money">Airtel Money</option>
               <option value="Bank transfer">Bank transfer</option>
+              <option value="Already paid">Already paid earlier (before registering)</option>
             </select>
           </label>
-          <label className="text-sm font-medium text-ink">Transaction reference / ID
-            <input required maxLength={100} placeholder="From your payment confirmation" className={field + ' mt-1'} value={form.payment_reference} onChange={set('payment_reference')} />
+          <label className="text-sm font-medium text-ink">{alreadyPaid ? 'When and how did you pay?' : 'Transaction reference / ID'}
+            <input required maxLength={100} placeholder={alreadyPaid ? 'e.g. March 2026, cash to the treasurer, receipt 123' : 'From your payment confirmation'} className={field + ' mt-1'} value={form.payment_reference} onChange={set('payment_reference')} />
           </label>
-          <label className="text-sm font-medium text-ink sm:col-span-2">Payer phone number <span className="font-normal text-ink/65">(if different from your contact number)</span>
-            <input type="tel" maxLength={30} placeholder="Number used to make the payment" className={field + ' mt-1'} value={form.payment_phone} onChange={set('payment_phone')} />
-          </label>
+          {alreadyPaid ? (
+            <p className="rounded-md border border-gold/70 bg-gold/10 p-3 text-sm text-ink sm:col-span-2">
+              Thank you for paying earlier. The treasurer will check this against MOBA's records before confirming your membership. If you paid for a different plan, choose that plan above first.
+            </p>
+          ) : (
+            <label className="text-sm font-medium text-ink sm:col-span-2">Payer phone number <span className="font-normal text-ink/65">(if different from your contact number)</span>
+              <input type="tel" maxLength={30} placeholder="Number used to make the payment" className={field + ' mt-1'} value={form.payment_phone} onChange={set('payment_phone')} />
+            </label>
+          )}
         </div>
       )}
       {needsAddress && (
@@ -127,12 +148,14 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
         {online
           ? 'Pay with MTN MoMo, Airtel Money or card.'
           : kind === 'subscription'
-            ? 'Submitting this form sends your membership application and payment reference to MOBA for manual verification.'
+            ? (alreadyPaid
+              ? 'Submitting this form tells MOBA you have already paid. The treasurer will check it against the records before confirming.'
+              : 'Submitting this form sends your membership application and payment reference to MOBA for manual verification.')
             : 'No payment is taken on this page. We will contact you with payment instructions.'}
       </p>
       {message && <p className="text-sm bg-gold/20 border border-gold rounded-md p-3">{message}</p>}
       <button disabled={busy} className="w-full bg-brand text-white font-semibold py-3 rounded-md hover:bg-brand-dark disabled:opacity-60">
-        {busy ? 'Please wait…' : online ? `Pay ${ugx(total)}` : kind === 'subscription' ? `Submit application & payment details · ${ugx(total)}` : `Send application · ${ugx(total)}`}
+        {busy ? 'Please wait…' : online ? `Pay ${ugx(total)}` : kind === 'subscription' ? (alreadyPaid ? `Submit application · already paid · ${ugx(total)}` : `Submit application & payment details · ${ugx(total)}`) : `Send application · ${ugx(total)}`}
       </button>
     </form>
   )
