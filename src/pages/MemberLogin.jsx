@@ -63,6 +63,8 @@ export default function MemberLogin() {
     if (password !== String(f.get('confirm'))) { setBusy(false); return setError('The two passwords do not match.') }
     const cohort = toYear(f.get('cohort'))
     if (!cohort) { setBusy(false); return setError('Enter your cohort as a 4-digit year, for example 2001.') }
+    const house = String(f.get('house') || '').trim()
+    if (!houses.includes(house)) { setBusy(false); return setError('Choose your house from the list.') }
     const { data, error: err } = await supabase.auth.signUp({
       email,
       password,
@@ -72,7 +74,7 @@ export default function MemberLogin() {
           name: String(f.get('name')).trim(),
           phone: orNull(f.get('phone')),
           cohort: String(cohort),
-          house: orNull(f.get('house')),
+          house,
         },
       },
     })
@@ -108,9 +110,9 @@ export default function MemberLogin() {
             <Field label="Your cohort (year your class started S1)" hint="If your class started S1 in 2001 and finished S6 in 2006, your cohort is 2001.">
               <input name="cohort" required inputMode="numeric" maxLength={4} placeholder="e.g. 2001" className={field} />
             </Field>
-            <Field label="Your house" hint="Used for your MOBA number. If you were in more than one, choose your first. Not sure? Leave it and the secretary will ask.">
-              <select name="house" defaultValue="" className={field}>
-                <option value="">Not sure / not listed</option>
+            <Field label="Your house" hint="Required. It is part of your MOBA number. If you were in more than one house, choose your first.">
+              <select name="house" required defaultValue="" className={field}>
+                <option value="" disabled>Choose your house</option>
                 {houses.map(h => <option key={h}>{h}</option>)}
               </select>
             </Field>
