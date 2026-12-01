@@ -125,3 +125,7 @@ A public anon/publishable key is expected in the browser. A service-role/secret 
 ## 7. Test-data policy
 
 The committed browser and security suites are read-only with respect to application data. They navigate public pages and use a browser-local cart; they do not submit Contact, membership, funeral-cover, donation or order forms. Any future authenticated or write-path test must use an isolated test project and synthetic data, never the production association database.
+
+## Recording life members and subscriptions
+
+Run `supabase/migrations/202611300002_life_members.sql` once in the Supabase SQL Editor. After that, open a member in Admin, Member register and either set **Subscribed until** or tick **Life member**. A life member counts as subscribed with no date, and their member page and card show "Life member". The public Life Members Roll on the Membership page is managed separately under Website content, Life members.

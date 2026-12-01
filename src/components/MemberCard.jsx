@@ -7,7 +7,7 @@ export default function MemberCard({ member, sample = false }) {
     ? { name: '[Member Name]', cohort: 1995, house: 'Hannington', moba_number: 'MWI-1995-HAN-023', paid_until: '2999-01-01' }
     : member
   const subscribed = isSubscribed(m)
-  const line = [m.cohort && `Class Cohort Year ${m.cohort}`, m.house, subscribed ? 'Subscribed Member' : 'Member'].filter(Boolean).join(' · ')
+  const line = [m.cohort && `Class Cohort Year ${m.cohort}`, m.house, m.life_member ? 'Life Member' : subscribed ? 'Subscribed Member' : 'Member'].filter(Boolean).join(' · ')
 
   return (
     <div
@@ -34,7 +34,8 @@ export default function MemberCard({ member, sample = false }) {
         <span className="font-display text-xl sm:text-[22px] leading-tight break-words">{m.name}</span>
         <span className="font-bold text-lg sm:text-xl text-gold tracking-wide">{showNumber(m.moba_number)}</span>
         <span className="text-xs text-white/85">{line}</span>
-        {subscribed && !sample && <span className="text-[11px] text-white/70">Subscription valid to {longDate(m.paid_until)}</span>}
+        {!sample && m.life_member && <span className="text-[11px] text-white/70">Life member</span>}
+        {subscribed && !sample && !m.life_member && <span className="text-[11px] text-white/70">Subscription valid to {longDate(m.paid_until)}</span>}
       </div>
     </div>
   )

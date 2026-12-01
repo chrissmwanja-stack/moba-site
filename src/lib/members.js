@@ -4,9 +4,10 @@ import { supabase } from './supabase.js'
 export const showNumber = n => (n ? n.replace(/-/g, ' · ') : '')
 
 const today = () => new Date().toISOString().slice(0, 10)
-export const isSubscribed = m => Boolean(m?.paid_until && m.paid_until >= today())
+// Life members never need a subscription, so they always count as subscribed.
+export const isSubscribed = m => Boolean(m?.life_member || (m?.paid_until && m.paid_until >= today()))
 
-export const statusLabel = m => (m.status === 'active' ? (isSubscribed(m) ? 'Subscribed Member' : 'Member') : m.status)
+export const statusLabel = m => (m.status === 'active' ? (m.life_member ? 'Life Member' : isSubscribed(m) ? 'Subscribed Member' : 'Member') : m.status)
 
 export const longDate = iso =>
   new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })

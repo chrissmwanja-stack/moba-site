@@ -310,7 +310,12 @@ function Card({ row, tab, onPatch, onDelete }) {
               {tab.edit.filter(([key]) => !(tab.id === 'register' && row.moba_number && ['cohort', 'house'].includes(key))).map(([key, label, kind]) => (
                 <label key={key} className="block text-sm font-medium">
                   {label}
-                  {kind === 'house' ? (
+                  {kind === 'checkbox' ? (
+                    <span className="mt-1 flex items-center gap-2 rounded-md border border-ink/30 px-3 py-2 font-normal">
+                      <input type="checkbox" checked={Boolean(row[key])} onChange={e => onPatch(row, { [key]: e.target.checked })} className="h-4 w-4 accent-brand" />
+                      Yes, a life member
+                    </span>
+                  ) : kind === 'house' ? (
                     <select value={row[key] || ''} onChange={e => onPatch(row, { [key]: e.target.value || null })}
                       className="mt-1 w-full rounded-md border border-ink/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
                       <option value="">Not set</option>

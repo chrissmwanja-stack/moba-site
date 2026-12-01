@@ -86,7 +86,8 @@ export default function Member() {
                 ['House', member.house ? `${member.house} House` : null],
                 ['MOBA number', member.moba_number],
                 ['Status', member.status === 'pending' ? 'Awaiting verification' : member.status?.charAt(0).toUpperCase() + member.status?.slice(1)],
-                ['Subscription paid until', member.paid_until ? longDate(member.paid_until) : null],
+                ['Membership', member.life_member ? 'Life member' : null],
+                ['Subscription paid until', !member.life_member && member.paid_until ? longDate(member.paid_until) : null],
               ].filter(([, value]) => value !== null && value !== undefined && value !== '').map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs font-semibold uppercase tracking-wide text-ink/60">{label}</dt>
@@ -115,7 +116,9 @@ export default function Member() {
             <div className="space-y-4">
               <div>
                 <h2 className="font-semibold text-brand">Subscription</h2>
-                {isSubscribed(member)
+                {member.life_member
+                  ? <p className="text-ink/80">You are a MOBA life member, so no subscription is needed. Thank you for your lasting support.</p>
+                  : isSubscribed(member)
                   ? <p className="text-ink/80">Paid up to {longDate(member.paid_until)}. Thank you for keeping MOBA running.</p>
                   : <p className="text-ink/80">No active subscription. <Link to="/membership" className="underline text-brand font-medium">See membership plans</Link> to become a Subscribed Member.</p>}
               </div>

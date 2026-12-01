@@ -11,12 +11,12 @@ export const TABS = [
     // Changing status goes through moba_set_member_status(), which issues the MOBA number on approval.
     statusRpc: true,
     // Editable on the card. Check these before approving: the MOBA number is built from them and never changes.
-    edit: [['cohort', 'Cohort year', 'year'], ['house', 'House', 'house'], ['paid_until', 'Subscribed until', 'date']],
+    edit: [['cohort', 'Cohort year', 'year'], ['house', 'House', 'house'], ['paid_until', 'Subscribed until', 'date'], ['life_member', 'Life member', 'checkbox']],
     title: r => r.name,
-    summary: r => [r.moba_number, r.cohort && `Cohort ${r.cohort}`, r.house].filter(Boolean).join(', '),
+    summary: r => [r.moba_number, r.cohort && `Cohort ${r.cohort}`, r.house, r.life_member && 'Life member'].filter(Boolean).join(', '),
     fields: [
       ['Email', r => r.email], ['Phone', r => r.phone], ['MOBA number', r => r.moba_number],
-      ['Cohort', r => r.cohort], ['House', r => r.house], ['Subscribed until', r => r.paid_until],
+      ['Cohort', r => r.cohort], ['House', r => r.house], ['Subscribed until', r => r.paid_until], ['Life member', r => (r.life_member ? 'Yes' : '')],
       ['Approved', r => (r.approved_at ? when(r.approved_at) : '')],
     ],
   },
