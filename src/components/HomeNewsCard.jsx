@@ -15,6 +15,7 @@ export default function HomeNewsCard({ item }) {
               src={item.image}
               alt=""
               loading="lazy"
+              style={{ objectPosition: item.focus || '50% 20%' }}
               className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (

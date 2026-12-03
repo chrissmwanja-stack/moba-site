@@ -70,7 +70,7 @@ export default function NewsArticle() {
 
       <article className="max-w-3xl mx-auto px-4 mt-10">
         {image && (
-          <img src={image} alt={item.imageAlt || ''} className="w-full aspect-video object-cover rounded-lg shadow" />
+          <img src={image} alt={item.imageAlt || ''} className="w-full h-auto max-h-[75vh] object-contain rounded-lg shadow" />
         )}
         {excerpt && <p className="mt-8 text-xl leading-relaxed text-ink/90">{excerpt}</p>}
         {paragraphs.length > 0 && (

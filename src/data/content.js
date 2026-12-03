@@ -447,10 +447,7 @@ export const news = [
       'Alex was elected President of the MOBA UK Chapter in September 2025. He’s a serving officer in the British Army and a sports administrator, and he excelled at both cricket and volleyball during his time at Mwiri. The school thanked him for his long-running support for sport on the Hill.',
       'Source: MOBA Facebook group.',
     ],
-<<<<<<< ours
-=======
     image: '/news/alex-menya-2026.webp', imageAlt: 'Alex Menya MBE in British Army mess dress',
->>>>>>> theirs
     link: { label: 'See the original post', to: 'https://www.facebook.com/groups/139537572771937/posts/28164461116519540/' } },
   { date: '2026-07-25', category: 'News', title: 'Film stars headline the MOBA Mentorship Series 2026', place: 'Busoga College Mwiri',
     excerpt: 'MOBA’s mentorship programme brought the creative industry to the Hill on 25 July 2026.',

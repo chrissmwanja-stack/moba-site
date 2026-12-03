@@ -8,7 +8,7 @@ export function readingMinutes(text = '') {
 }
 
 export default function NewsCard({ item }) {
-  const { title, date, excerpt, body, image, category, series, minutes, place, to } = item
+  const { title, date, excerpt, body, image, focus, category, series, minutes, place, to } = item
   const paragraphs = bodyParagraphs(body)
   const mins = minutes ?? (paragraphs.length ? readingMinutes(paragraphs.join(' ')) : null)
   return (
@@ -16,7 +16,7 @@ export default function NewsCard({ item }) {
       <article className="flex h-full flex-col">
         <div className="aspect-[2/1] overflow-hidden bg-[#e7e9ed]">
           {image
-            ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+            ? <img src={image} alt="" loading="lazy" style={{ objectPosition: focus || '50% 20%' }} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
             : <div className="flex h-full items-center justify-center px-6 text-center"><span className="font-display text-lg italic text-brand/70">MOBA stories from the Hill</span></div>}
         </div>
         <div className="flex flex-1 flex-col p-5 md:p-6">
