@@ -8,6 +8,7 @@ import { getRole } from '../lib/contentAdmin.js'
 import { useContent } from '../lib/siteContent.js'
 import { useCart } from '../context/CartContext.jsx'
 import { ugx } from '../lib/format.js'
+import SubscriptionPayment from '../components/SubscriptionPayment.jsx'
 
 export default function Member() {
   const { site } = useContent()
@@ -120,7 +121,7 @@ export default function Member() {
                   ? <p className="text-ink/80">You are a MOBA life member, so no subscription is needed. Thank you for your lasting support.</p>
                   : isSubscribed(member)
                   ? <p className="text-ink/80">Paid up to {longDate(member.paid_until)}. Thank you for keeping MOBA running.</p>
-                  : <p className="text-ink/80">No active subscription. <Link to="/membership" className="underline text-brand font-medium">See membership plans</Link> to become a Subscribed Member.</p>}
+                  : <SubscriptionPayment member={member} userEmail={user?.email} expired={Boolean(member.paid_until)} />}
               </div>
               <p className="text-xs text-ink/60">Your MOBA number is permanent. If your cohort or house is wrong, use the correction link in your profile.</p>
             </div>

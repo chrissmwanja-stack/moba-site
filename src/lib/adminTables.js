@@ -47,6 +47,7 @@ export const TABS = [
       ['Phone', r => r.phone], ['Email', r => r.email], ['Cohort', r => r.cohort],
       ['Payment method', r => r.payment_method], ['Payment reference / details', r => r.payment_reference],
       ['Payer phone', r => r.payment_phone],
+      ['Submitted from', r => (r.member_id ? 'Member dashboard (linked to a member account)' : '')],
     ],
   },
   {
