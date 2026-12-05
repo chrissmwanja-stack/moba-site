@@ -11,7 +11,7 @@ const field = 'w-full border border-ink/50 rounded-md px-3 py-2 focus:outline-no
 // With a payment backend (VITE_PAYMENT_API_URL) this sends people to pay online.
 // Without one it sends the details to the association as an application instead of a dead-end error.
 // Plain-language term for each membership plan, shown in the "You are paying for" box.
-const PERIOD_LABELS = { year: 'covers one year', 'one-off': 'one-off payment, valid for life' }
+const PERIOD_LABELS = { year: 'covers January to December', 'one-off': 'one-off payment, valid for life' }
 
 export default function CheckoutForm({ kind, items, total, needsAddress = false, onSuccess }) {
   // Membership uses MOBA's published manual payment methods; checkout integrations remain for other purchases.

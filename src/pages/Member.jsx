@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import MemberCard from '../components/MemberCard.jsx'
@@ -9,6 +9,8 @@ import { useContent } from '../lib/siteContent.js'
 import { useCart } from '../context/CartContext.jsx'
 import { ugx } from '../lib/format.js'
 import SubscriptionPayment from '../components/SubscriptionPayment.jsx'
+import PaymentHistory from '../components/PaymentHistory.jsx'
+import { fetchMyPaymentSubmissions } from '../lib/memberPayments.js'
 
 export default function Member() {
   const { site } = useContent()
@@ -19,6 +21,11 @@ export default function Member() {
   const [member, setMember] = useState(null)
   const [avatarUrl, setAvatarUrl] = useState('')
   const [adminRole, setAdminRole] = useState(null) // set when a staff account opens the member page
+  const [submissions, setSubmissions] = useState(null) // the member's payment history; null while loading
+  const memberId = member?.id
+
+  const loadSubmissions = useCallback(async () => setSubmissions(await fetchMyPaymentSubmissions()), [])
+  useEffect(() => { if (memberId) loadSubmissions() }, [memberId, loadSubmissions])
 
   useEffect(() => {
     if (!supabase) { navigate('/member/login', { replace: true }); return }
@@ -119,14 +126,14 @@ export default function Member() {
                 <h2 className="font-semibold text-brand">Subscription</h2>
                 {member.life_member
                   ? <p className="text-ink/80">You are a MOBA life member, so no subscription is needed. Thank you for your lasting support.</p>
-                  : isSubscribed(member)
-                  ? <p className="text-ink/80">Paid up to {longDate(member.paid_until)}. Thank you for keeping MOBA running.</p>
-                  : <SubscriptionPayment member={member} userEmail={user?.email} expired={Boolean(member.paid_until)} />}
+                  : <SubscriptionPayment member={member} userEmail={user?.email} subscribed={isSubscribed(member)} submissions={submissions} onSubmitted={loadSubmissions} />}
               </div>
               <p className="text-xs text-ink/60">Your MOBA number is permanent. If your cohort or house is wrong, use the correction link in your profile.</p>
             </div>
           </div>
         )}
+
+        {state === 'ready' && member && <PaymentHistory submissions={submissions} />}
 
         {state === 'ready' && member && (
           <section aria-label="Member services" className="mt-8">

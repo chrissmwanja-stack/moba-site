@@ -1,37 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import PaymentInstructions from './PaymentInstructions.jsx'
 import { useContent } from '../lib/siteContent.js'
 import { notifyAdmin } from '../lib/forms.js'
 import { ugx } from '../lib/format.js'
 import { longDate } from '../lib/members.js'
-import { fetchMyPaymentSubmissions, submitSubscriptionPayment } from '../lib/memberPayments.js'
+import { submitSubscriptionPayment } from '../lib/memberPayments.js'
 import {
-  ALREADY_PAID, PAYMENT_METHODS, buildSubscriptionRow, friendlySubmitError,
-  openSubmission, paidSubmission, rejectedSubmission, validateSubscriptionForm,
+  ALREADY_PAID, PAYMENT_METHODS, buildSubscriptionRow, friendlySubmitError, isAnnual,
+  isLateYear, openSubmission, paidSubmission, payableYears, periodLabel, rejectedSubmission, validateSubscriptionForm,
 } from '../lib/subscriptionPayment.js'
 
 const field = 'w-full border border-ink/50 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
 
-// Subscription card for an active, non-life member whose subscription is not current.
+// Subscription card for an active, non-life member. Annual membership runs 1 January to 31 December.
 // Payments are still made to MOBA directly and verified by hand; this links the submission to the member.
-export default function SubscriptionPayment({ member, userEmail, expired }) {
+// submissions: the member's own payment history (null while loading); onSubmitted reloads it.
+export default function SubscriptionPayment({ member, userEmail, subscribed, submissions, onSubmitted }) {
   const { tiers } = useContent()
   const plans = tiers.filter(t => t.price > 0)
-  const [submissions, setSubmissions] = useState(null) // null = loading
   const [open, setOpen] = useState(false)
   const [planId, setPlanId] = useState('')
+  const [year, setYear] = useState('')
   const [form, setForm] = useState({ phone: member.phone || '', payment_method: '', payment_reference: '', payment_phone: '' })
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  useEffect(() => {
-    let live = true
-    fetchMyPaymentSubmissions().then(list => { if (live) setSubmissions(list) })
-    return () => { live = false }
-  }, [])
-
   const tier = plans.find(t => t.id === planId) || plans.find(t => t.period === 'year') || plans[0]
   const set = k => e => setForm({ ...form, [k]: e.target.value })
+  const years = payableYears(member.paid_until)
+  const coverYear = years.includes(Number(year)) ? Number(year) : years[0]
+  const annual = isAnnual(tier)
   const alreadyPaid = form.payment_method === ALREADY_PAID
   const pending = openSubmission(submissions)
   const rejected = rejectedSubmission(submissions)
@@ -40,10 +38,10 @@ export default function SubscriptionPayment({ member, userEmail, expired }) {
   async function submit(e) {
     e.preventDefault()
     setMessage('')
-    const problem = validateSubscriptionForm({ ...form, plan_id: tier?.id })
+    const problem = validateSubscriptionForm({ ...form, plan_id: tier?.id, needs_year: annual, covers_year: coverYear })
     if (problem) { setMessage(problem); return }
     setBusy(true)
-    const row = buildSubscriptionRow({ member, userEmail, tier, form })
+    const row = buildSubscriptionRow({ member, userEmail, tier, form: { ...form, covers_year: coverYear } })
     const result = await submitSubscriptionPayment(row)
     setBusy(false)
     if (!result.ok) { setMessage(friendlySubmitError(result.error)); return }
@@ -52,11 +50,11 @@ export default function SubscriptionPayment({ member, userEmail, expired }) {
       from_name: row.name,
       Type: 'Member subscription payment',
       'MOBA number': member.moba_number || '',
-      Plan: row.plan_name, Amount: ugx(row.amount_ugx), Name: row.name, Phone: row.phone, Email: row.email,
+      Plan: row.plan_name, ...(row.covers_year ? { 'Membership year': periodLabel(row.covers_year) } : {}), Amount: ugx(row.amount_ugx), Name: row.name, Phone: row.phone, Email: row.email,
       'Payment method': row.payment_method,
       [alreadyPaid ? 'Already paid: when and how' : 'Payment reference / transaction ID']: row.payment_reference,
     })
-    setSubmissions(await fetchMyPaymentSubmissions())
+    await onSubmitted?.()
     setOpen(false)
   }
 
@@ -67,7 +65,7 @@ export default function SubscriptionPayment({ member, userEmail, expired }) {
       <div className="rounded-md border border-gold bg-gold/15 p-4 text-sm" role="status">
         <p className="font-semibold text-brand-dark">Payment submitted, awaiting verification</p>
         <p className="mt-1 text-ink/80">
-          {pending.plan_name}, {ugx(pending.amount_ugx)} · {pending.payment_method}
+          {pending.plan_name}{pending.covers_year ? ` ${pending.covers_year}` : ''}, {ugx(pending.amount_ugx)} · {pending.payment_method}
           {pending.payment_reference ? ` · ${pending.payment_reference}` : ''} · sent {longDate(pending.created_at.slice(0, 10))}
         </p>
         <p className="mt-1 text-ink/70">The treasurer checks each payment by hand. Your subscription date appears here once it is confirmed.</p>
@@ -77,13 +75,18 @@ export default function SubscriptionPayment({ member, userEmail, expired }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-ink/80">{expired ? `Your subscription ended on ${longDate(member.paid_until)}.` : 'No active subscription.'}</p>
+      <p className="text-ink/80">
+        {subscribed
+          ? `Paid up to ${longDate(member.paid_until)}. Thank you for keeping MOBA running.`
+          : member.paid_until ? `Your subscription ended on ${longDate(member.paid_until)}.` : 'No active subscription.'}
+        {' '}Annual membership runs from 1 January to 31 December.{isLateYear() ? ' From 1 December, payments count towards the coming year.' : ''}
+      </p>
       {rejected && <p className="rounded-md bg-red-50 text-red-800 p-3 text-sm">Your last payment ({rejected.payment_reference || rejected.payment_method}) could not be verified. Please check the details and submit again, or contact the treasurer.</p>}
-      {paid && <p className="rounded-md bg-green-50 text-green-800 p-3 text-sm">Your last payment was marked as received. If the date above has not updated yet, the treasurer will do it shortly.</p>}
+      {paid && !subscribed && <p className="rounded-md bg-green-50 text-green-800 p-3 text-sm">Your last payment was marked as received. If the date above has not updated yet, the treasurer will do it shortly.</p>}
 
-      {!open && plans.length > 0 && (
+      {!open && plans.length > 0 && years.length > 0 && (
         <button type="button" onClick={() => setOpen(true)} className="rounded-md bg-gold px-5 py-2.5 font-semibold text-brand-dark hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-          {expired ? 'Renew subscription' : 'Pay subscription'}
+          {subscribed ? `Pay for ${years[0]} in advance` : member.paid_until ? `Renew for ${years[0]}` : 'Pay subscription'}
         </button>
       )}
 
@@ -102,7 +105,14 @@ export default function SubscriptionPayment({ member, userEmail, expired }) {
               </div>
             </fieldset>
           )}
-          <p className="text-sm text-ink">You are paying for <strong>{tier.name}</strong> · <strong>{ugx(tier.price)}</strong>. We use the name, email and cohort on your member record.</p>
+          {annual && years.length > 1 && (
+            <label className="block text-sm font-medium text-ink">Membership year
+              <select className={field + ' mt-1 bg-white'} value={coverYear} onChange={e => setYear(e.target.value)}>
+                {years.map(y => <option key={y} value={y}>{periodLabel(y)}</option>)}
+              </select>
+            </label>
+          )}
+          <p className="text-sm text-ink">You are paying for <strong>{tier.name}{annual ? `, ${periodLabel(coverYear)}` : ''}</strong> · <strong>{ugx(tier.price)}</strong>. We use the name, email and cohort on your member record.</p>
           {!alreadyPaid && <PaymentInstructions amount={tier.price} />}
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-medium text-ink">Phone

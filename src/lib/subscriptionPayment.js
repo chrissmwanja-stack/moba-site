@@ -6,6 +6,36 @@ export const ALREADY_PAID = 'Already paid'
 
 const OPEN = ['new', 'contacted'] // not yet verified by the treasurer
 
+// Annual membership is a calendar year: 1 January to 31 December.
+// From this month (0 = January, so 9 = October) a member may also pay for the coming year.
+export const RENEWAL_MONTH = 9
+// From December the current year is almost over, so payments count towards the coming year only.
+export const LATE_YEAR_MONTH = 11
+export const isLateYear = (today = new Date()) => today.getUTCMonth() >= LATE_YEAR_MONTH
+export const isAnnual = tier => tier?.period === 'year'
+export const yearEnd = year => `${year}-12-31`
+const isoDay = d => d.toISOString().slice(0, 10)
+
+// The years a member can still pay an annual subscription for: this year (until the end of November), plus
+// next year from October, leaving out any year their current subscription already covers.
+export function payableYears(paidUntil, today = new Date()) {
+  const year = today.getUTCFullYear()
+  const covered = paidUntil && paidUntil >= isoDay(today) ? Number(String(paidUntil).slice(0, 4)) : 0
+  const years = [year]
+  if (today.getUTCMonth() >= RENEWAL_MONTH) years.push(year + 1)
+  const first = isLateYear(today) ? year + 1 : year
+  return years.filter(y => y > covered && y >= first)
+}
+
+export const periodLabel = year => `January to December ${year}`
+
+// What the member sees for a submission's status.
+export const submissionStatus = status => (
+  status === 'paid' ? { label: 'Confirmed', tone: 'ok' }
+    : status === 'rejected' ? { label: 'Not verified', tone: 'bad' }
+      : { label: 'Awaiting verification', tone: 'wait' }
+)
+
 // The newest submission still waiting for verification, or null.
 export const openSubmission = list => (list || []).find(s => OPEN.includes(s.status)) || null
 
@@ -20,8 +50,9 @@ export function rejectedSubmission(list) {
 export const paidSubmission = list => (list || []).find(s => s.status === 'paid') || null
 
 // Returns an error message, or '' when the form is complete.
-export function validateSubscriptionForm({ plan_id, phone, payment_method, payment_reference } = {}) {
+export function validateSubscriptionForm({ plan_id, needs_year, covers_year, phone, payment_method, payment_reference } = {}) {
   if (!plan_id) return 'Choose a membership plan.'
+  if (needs_year && !covers_year) return 'Choose the membership year you are paying for.'
   if (String(phone || '').trim().length < 5) return 'Enter a phone number we can reach you on.'
   if (!PAYMENT_METHODS.includes(payment_method)) return 'Choose how you paid.'
   if (!String(payment_reference || '').trim()) {
@@ -41,6 +72,7 @@ export function buildSubscriptionRow({ member, userEmail, tier, form }) {
     plan_id: tier.id,
     plan_name: tier.name,
     amount_ugx: tier.price,
+    covers_year: isAnnual(tier) && form.covers_year ? Number(form.covers_year) : null,
     name: member.name,
     phone: String(form.phone).trim(),
     email: member.email || userEmail,

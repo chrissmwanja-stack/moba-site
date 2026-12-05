@@ -207,7 +207,7 @@ export const SECTIONS = [
       { key: 'id', label: 'Plan ID', type: 'text', required: true },
       { key: 'name', label: 'Plan name', type: 'text', required: true },
       { key: 'price', label: 'Price (UGX)', type: 'number', required: true },
-      { key: 'period', label: 'Payment period', type: 'select', options: [['year', 'Per year'], ['one-off', 'One-off']], required: true },
+      { key: 'period', label: 'Payment period', type: 'select', options: [['year', 'Per calendar year (January to December)'], ['one-off', 'One-off']], required: true },
       { key: 'perks', label: 'Benefits (one per paragraph)', type: 'paragraphs', rows: 6, required: true },
     ],
     title: d => d.name, summary: d => `UGX ${Number(d.price || 0).toLocaleString('en-UG')} · ${d.period || ''}`,

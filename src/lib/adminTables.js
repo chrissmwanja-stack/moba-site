@@ -40,10 +40,11 @@ export const TABS = [
   {
     id: 'membership', table: 'membership_applications', label: 'Membership', empty: 'No membership applications yet.',
     statuses: ['new', 'contacted', 'paid', 'rejected'],
+    note: 'After checking the payment, mark it paid. For payments sent from a member dashboard this also sets the member\'s "Subscribed until" date to 31 December of the membership year, or ticks Life member for the Life plan. Payments from the public Membership form are not linked to a member, so set their date on the member card by hand.',
     title: r => r.name,
-    summary: r => `${r.plan_name}, ${ugx(r.amount_ugx)}${r.payment_method === 'Already paid' ? ', already paid' : ''}`,
+    summary: r => `${r.plan_name}${r.covers_year ? ` ${r.covers_year}` : ''}, ${ugx(r.amount_ugx)}${r.payment_method === 'Already paid' ? ', already paid' : ''}`,
     fields: [
-      ['Plan', r => r.plan_name], ['Amount', r => ugx(r.amount_ugx)],
+      ['Plan', r => r.plan_name], ['Membership year', r => (r.covers_year ? `January to December ${r.covers_year}` : '')], ['Amount', r => ugx(r.amount_ugx)],
       ['Phone', r => r.phone], ['Email', r => r.email], ['Cohort', r => r.cohort],
       ['Payment method', r => r.payment_method], ['Payment reference / details', r => r.payment_reference],
       ['Payer phone', r => r.payment_phone],
