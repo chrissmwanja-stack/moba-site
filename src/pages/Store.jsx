@@ -62,7 +62,9 @@ export default function Store() {
                 <span className="absolute top-2 left-2 text-xs bg-brand-dark/80 text-white font-semibold px-2 py-1 rounded">Preview design</span>
               )}
               {comingSoon && (
-                <span className="absolute top-2 right-2 text-xs bg-brand-dark text-white font-semibold px-2 py-1 rounded">Coming soon</span>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/30">
+                  <span className="-rotate-[30deg] whitespace-nowrap border-2 border-brand/55 bg-white/55 px-3.5 py-1.5 text-base font-extrabold tracking-[0.1em] text-brand/60 sm:text-lg">COMING SOON</span>
+                </div>
               )}
               {preorder && (
                 <span className="absolute top-2 right-2 inline-flex items-center gap-1 text-xs bg-gold text-brand-dark font-semibold px-2 py-1 rounded">
@@ -94,7 +96,7 @@ export default function Store() {
               <div className="flex items-center justify-between mt-4">
                 <span className="font-bold text-brand">{comingSoon && !(p.price > 0) ? 'Price to be announced' : ugx(p.price)}</span>
                 <button onClick={() => add(p, size)} disabled={unavailable || needsSize}
-                  className="inline-flex items-center gap-2 bg-gold text-brand-dark font-semibold px-4 py-2 rounded-md hover:brightness-110 disabled:opacity-50 disabled:hover:brightness-100 disabled:cursor-not-allowed">
+                  className={`inline-flex items-center gap-2 font-semibold px-4 py-2 rounded-md disabled:cursor-not-allowed ${comingSoon ? 'bg-[#e6e8ec] text-[#3f5e8a]' : 'bg-gold text-brand-dark hover:brightness-110 disabled:opacity-50 disabled:hover:brightness-100'}`}>
                   {preorder && !unavailable && !needsSize && <BookIcon />}
                   {p.soldOut ? 'Sold out' : comingSoon ? 'Coming soon' : needsSize ? 'Choose a size' : preorder ? 'Pre-order' : 'Add to cart'}
                 </button>
