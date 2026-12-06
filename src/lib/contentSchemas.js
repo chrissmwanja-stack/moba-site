@@ -29,6 +29,7 @@ export const SECTIONS = [
       { key: 'body', label: 'Full article', type: 'paragraphs', rows: 8, help: 'Optional. Leave a blank line between paragraphs.' },
       { key: 'image', label: 'Picture', type: 'image', folder: 'news', maxSide: 1400, help: 'For a newsletter, an optional front-page picture.' },
       { key: 'focus', label: 'Which part to keep on news cards', type: 'select', options: FOCUS, help: 'Cards show a wide strip of the picture. Choose Top when people\'s heads are being cut off.' },
+      { key: 'highlights', label: 'What’s inside (newsletters)', type: 'textarea', rows: 6, help: 'Optional, for a newsletter. One headline per line; they appear as a bulleted list beside the cover.' },
       { key: 'file', label: 'Newsletter PDF', type: 'file', folder: 'newsletters', sizeKey: 'size', help: `Required when the category is Newsletter. Upload a PDF or paste a link to one hosted elsewhere. Files over ${MAX_PDF_MB} MB are compressed in your browser; check the result because selectable text and links are removed.` },
       { key: 'size', label: 'PDF file size', type: 'text', placeholder: '1.2 MB', help: 'Filled in automatically when you upload.' },
       { key: 'link.label', label: 'Button text', type: 'text', help: 'Optional button under the article, for example “Browse the photos”.' },
