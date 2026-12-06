@@ -20,6 +20,7 @@ export function buildCustomerEmail(order, customer, { replyTo = 'info@mwirian.or
     : `You pay ${ugx(order.total_ugx)} when your order is delivered.`
   const next = [
     `We will call you on ${customer.phone} to confirm delivery to: ${customer.address}.`,
+    'The total above is for the items only. We will quote the delivery fee when we call you, and you pay it on delivery.',
     ...(hasPreorder(order) ? ['Your order includes pre-order items, so we will give you the delivery date once they arrive.'] : []),
   ]
   const text = [
@@ -61,6 +62,7 @@ export function buildAdminEmail(order, customer) {
     paidNow(order)
       ? `Total: ${ugx(order.total_ugx)} (PAID NOW BY MERCHANT CODE: verify before confirming)`
       : `Total: ${ugx(order.total_ugx)} (PAY ON DELIVERY)`,
+    'Delivery fee: NOT included. Quote it when you call the customer; it is paid on delivery.',
     ...(paidNow(order) ? [
       `Payment method: ${customer.payment_method}`,
       `Payment reference / transaction ID: ${customer.payment_reference}`,

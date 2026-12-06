@@ -60,6 +60,7 @@ export default function OrderForm({ items, total, onSuccess }) {
       {payNow && (
         <div className="space-y-4">
           <PaymentInstructions amount={total} merchantOnly />
+          <p className="rounded-md border border-gold/70 bg-gold/10 p-3 text-sm text-ink">Pay only the item total of <strong>{ugx(total)}</strong> now. The delivery fee is quoted when we call you and is paid on delivery.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-medium text-ink">How did you pay?
               <select required className={field + ' mt-1 bg-white'} value={form.payment_method} onChange={set('payment_method')}>

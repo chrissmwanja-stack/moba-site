@@ -30,7 +30,7 @@ export default function Store() {
       <PageHeader title="MOBA Store" subtitle="Wear the crest. Memorabilia from the Mwiri Old Boys Association. Order online, pay on delivery or pay MOBA directly by MTN MoMoPay or Airtel Pay." image="/gallery/mwiri-today/campus-crane-sculpture.webp" position="50% 40%" />
 
       <div className="max-w-6xl mx-auto px-4 mt-10">
-        <p className="mb-6 text-sm text-ink/75">Prefer to give directly? <Link to="/donate" className="font-medium text-brand underline">Donate to a MOBA project</Link>.</p>
+        <p className="mb-6 text-sm text-ink/75">Delivery fees are quoted when we call to confirm your order. Prefer to give directly? <Link to="/donate" className="font-medium text-brand underline">Donate to a MOBA project</Link>.</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
           {categories.map(c => (
             <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c}

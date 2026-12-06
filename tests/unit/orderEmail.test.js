@@ -16,6 +16,7 @@ test('customer email shows the reference, lines, total and what happens next', (
   assert.match(m.text, /Total: UGX 150,000/)
   assert.match(m.text, /pay UGX 150,000 when your order is delivered/)
   assert.match(m.text, /call you on 0700000000/)
+  assert.match(m.text, /quote the delivery fee/)
   assert.match(m.html, /MOBA-7K2Q9X/)
 })
 
@@ -41,5 +42,6 @@ test('admin email carries contact details and payment checks', () => {
   assert.match(m.text, /PAID NOW BY MERCHANT CODE/)
   assert.match(m.text, /Payment reference \/ transaction ID: TX1/)
   assert.match(m.text, /Phone: 0700000000/)
+  assert.match(m.text, /Delivery fee: NOT included/)
   assert.match(m.text, /Delivery address: Kampala, Ntinda/)
 })

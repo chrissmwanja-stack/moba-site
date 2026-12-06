@@ -37,6 +37,7 @@ export default function Cart() {
                 : placed.preorder
                 ? 'We have received your order. It includes pre-order items, so we will call you with the delivery date once they arrive. You pay on delivery.'
                 : 'We have received your order and will call you to confirm delivery. You pay on delivery.'}
+            {' '}We will quote the delivery fee when we call; you pay it on delivery.
           </p>
           <Link to="/store" className="inline-block mt-6 bg-gold text-brand-dark font-semibold px-6 py-3 rounded-md">Back to the store</Link>
         </section>
@@ -82,6 +83,9 @@ export default function Cart() {
                 <span>Total</span><span className="text-brand">{ugx(total)}</span>
               </li>
             </ul>
+            <p className="rounded-md border border-brand/20 bg-brand/5 p-4 text-sm text-ink">
+              <strong>Delivery fee to be confirmed.</strong> Delivery is not included in the total above. We will quote the delivery fee when we call you, and you pay it on delivery.
+            </p>
             {hasPreorder(items) && (
               <p className="rounded-md bg-gold/20 p-4 text-sm text-ink">
                 Your cart has pre-order items. We will call you with a delivery date once they arrive. You can pay on delivery, or pay now with mobile money at checkout.
