@@ -79,3 +79,15 @@ Day to day
 - Anyone can change their own PIN from the bar at the top (the current PIN is needed). An administrator can reset someone's PIN on the **Editors** tab; the reset is logged under the name of the person who did it. At least one editor must stay active.
 - The log cannot be edited or deleted from the website or the API. Only administrators can read it.
 - Honest limit: this attributes changes to whoever knew the PIN. If two people share a PIN, the log cannot tell them apart, and anyone who can open the Supabase dashboard can still change data directly (those changes are logged as "Database (direct)", but a person with dashboard access could also alter the log).
+
+## Store: server-side prices, stock and order emails
+
+Orders are created only by the database function `place_store_order`. The browser sends which products, sizes and quantities; the database looks up the real price on the published product, checks and reduces stock, makes the order reference and saves the order. Customers get a confirmation email from the Cloudflare function `/api/order`.
+
+1. **Import the products once.** In `/admin/content`, open **Store products** and press **Import current products** if you have not already. Prices are read from the published products in the database, so an order for a product that is not imported is refused ("no longer in the store").
+2. Run `migrations/202612060001_store_stock_and_order_function.sql` in the SQL Editor (safe to run twice). Do this BEFORE deploying the website code.
+3. Deploy the website (push to `main`).
+4. In Cloudflare Pages > Settings > Variables and secrets (Production) add: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (same public values as the `VITE_` ones), and the secret `RESEND_API_KEY`. Optional: `ORDER_FROM` (default `MOBA Store <orders@mwirian.org>`), `ORDER_NOTIFY_TO` and `ORDER_REPLY_TO` (default `info@mwirian.org`). Redeploy once so the function sees them.
+5. Place one test order (pay on delivery). Check the confirmation email arrives, the order shows in Admin > Store orders, then cancel it.
+6. Run `migrations/202612060002_close_direct_order_insert.sql`. From then on nobody can insert into `orders` directly.
+7. **Stock:** `/admin/stock` (admins and editors). Type how many you have for each product or size. An empty box means "not counted" and the item stays available. Orders reduce the count; marking an order **Cancelled** puts its items back (once). Pre-order items are never limited by stock.

@@ -33,3 +33,17 @@ export async function insertRow(table, row) {
     return { ok: false }
   }
 }
+
+// Calls a database function (POST /rest/v1/rpc/<name>) as the public visitor. Used for place_store_order and store_stock_public.
+export async function rpc(name, args = {}) {
+  if (!dbEnabled) return { ok: false, skipped: true }
+  const headers = { apikey: KEY, 'Content-Type': 'application/json' }
+  if (KEY.startsWith('eyJ')) headers.Authorization = `Bearer ${KEY}`
+  try {
+    const res = await fetch(`${URL}/rest/v1/rpc/${name}`, { method: 'POST', headers, body: JSON.stringify(args) })
+    const data = await res.json().catch(() => null)
+    return { ok: res.ok, status: res.status, data }
+  } catch {
+    return { ok: false }
+  }
+}

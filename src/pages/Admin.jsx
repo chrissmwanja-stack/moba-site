@@ -194,6 +194,7 @@ export default function Admin() {
           </div>
           <div className="flex items-center gap-4 text-sm">
             <Link to="/admin/content" className="text-brand underline">Website content</Link>
+            <Link to="/admin/stock" className="text-brand underline">Store stock</Link>
             <Link to="/" className="text-brand underline">View website</Link>
             <button onClick={signOut} className="rounded-md bg-brand px-4 py-2 font-semibold text-white">Sign out</button>
           </div>

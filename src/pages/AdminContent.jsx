@@ -267,6 +267,7 @@ export default function AdminContent() {
           </div>
           <div className="flex items-center gap-4 text-sm">
             {role === 'admin' && <Link to="/admin" className="text-brand underline">Submissions &amp; members</Link>}
+            <Link to="/admin/stock" className="text-brand underline">Store stock</Link>
             <Link to="/" className="text-brand underline">View website</Link>
             <button onClick={signOut} className={primary}>Sign out</button>
           </div>

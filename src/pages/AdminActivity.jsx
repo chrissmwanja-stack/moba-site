@@ -56,6 +56,7 @@ export default function AdminActivity() {
           <div className="flex items-center gap-4 text-sm">
             <Link to="/admin" className="text-brand underline">Submissions &amp; members</Link>
             <Link to="/admin/content" className="text-brand underline">Website content</Link>
+            <Link to="/admin/stock" className="text-brand underline">Store stock</Link>
             <button onClick={signOut} className={primary}>Sign out</button>
           </div>
         </div>

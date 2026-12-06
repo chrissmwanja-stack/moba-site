@@ -34,6 +34,7 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const AdminContent = lazy(() => import('./pages/AdminContent.jsx'))
 const AdminActivity = lazy(() => import('./pages/AdminActivity.jsx'))
+const AdminStock = lazy(() => import('./pages/AdminStock.jsx'))
 import { useContent } from './lib/siteContent.js'
 import { metaFor, titleFor, defaultDescription } from './lib/pageMeta.js'
 
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/content" element={<AdminContent />} />
           <Route path="/admin/activity" element={<AdminActivity />} />
+          <Route path="/admin/stock" element={<AdminStock />} />
           <Route path="/member/login" element={<MemberLogin />} />
           <Route path="/member/reset" element={<MemberReset />} />
           <Route path="/member" element={<Member />} />

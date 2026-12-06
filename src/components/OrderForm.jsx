@@ -27,7 +27,7 @@ export default function OrderForm({ items, total, onSuccess }) {
     const order = { ref: newOrderRef(), items, total, customer: form, paymentOption, botcheck: bot }
     const result = await submitOrder(order)
     setBusy(false)
-    if (result.ok) onSuccess({ ref: order.ref, fallback: !!result.fallback, paymentOption })
+    if (result.ok) onSuccess({ ref: result.ref || order.ref, total: result.total, emailed: !!result.emailed, email: form.email.trim(), fallback: !!result.fallback, paymentOption })
     else setError(result.error)
   }
 

@@ -57,7 +57,7 @@ export const titleFor = (pathname, m) =>
   !m ? `Page not found | ${site.name}` : pathname === '/' ? m.title : `${m.title} | ${site.name}`
 
 // Staff screens are real pages but have no public title.
-const staffPaths = ['/admin', '/admin/login', '/admin/content', '/admin/activity']
+const staffPaths = ['/admin', '/admin/login', '/admin/content', '/admin/activity', '/admin/stock']
 const isDetailPath = path => /^\/(projects|news|archives)\/[^/]+$/.test(path)
 
 // True for an address the site serves: a fixed page, a staff screen, or a news/project/archive detail page.

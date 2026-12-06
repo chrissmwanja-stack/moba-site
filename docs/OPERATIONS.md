@@ -81,7 +81,7 @@ The editor automatically compresses PDFs over 25 MB in the browser before upload
 
 Old scans have no text layer, so nobody can search inside them. Before uploading a scanned PDF to **Admin → Archives**, run `scripts/ocr-pdfs.ps1` on it (setup steps are at the top of the script). It writes a searchable copy to a `searchable` folder and leaves the original untouched. Upload that copy. Keep each file under 25 MB (`MAX_PDF_MB`); if a result is larger, split the original into two PDFs and upload them as separate records. Only publish material the executive is happy to make public.
 
-Admin/editor role setup and feature-specific notes are in `supabase/SETUP.md`. Keep membership payments and orders under manual staff verification until server-side repricing/validation is implemented and approved.
+Admin/editor role setup and feature-specific notes are in `supabase/SETUP.md`. Store orders are now priced and stock-checked by the database (`place_store_order`), so the browser cannot change prices. Merchant-code payments (store and membership) still need manual staff verification against the merchant account before confirming.
 
 ## 4. Database migrations
 

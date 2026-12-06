@@ -4,6 +4,8 @@ import PageHeader from '../components/PageHeader.jsx'
 import { useContent } from '../lib/siteContent.js'
 import { useCart } from '../context/CartContext.jsx'
 import { ugx } from '../lib/format.js'
+import { useStock } from '../lib/useStock.js'
+import { isSoldOut, unitsLeft, lowStockLabel } from '../lib/stock.js'
 
 // Small bookmark icon used on Pre-order items.
 function BookIcon({ className = 'h-4 w-4' }) {
@@ -17,6 +19,7 @@ function BookIcon({ className = 'h-4 w-4' }) {
 export default function Store() {
   const { add, count } = useCart()
   const { products } = useContent()
+  const stock = useStock()
   const [category, setCategory] = useState('All')
   const [picked, setPicked] = useState({}) // product id -> chosen size
   const categories = ['All', ...new Set(products.map(p => p.category).filter(Boolean))]
@@ -51,8 +54,12 @@ export default function Store() {
           const size = picked[p.id]
           const comingSoon = p.availability === 'coming-soon'
           const preorder = p.availability === 'preorder'
-          const unavailable = p.soldOut || comingSoon
+          const soldOut = isSoldOut(p, stock)
+          const unavailable = soldOut || comingSoon
           const needsSize = sizes.length > 0 && !size
+          // Units left of the chosen size (or of the single item); pre-orders are not limited by stock.
+          const left = preorder ? null : unitsLeft(stock, p.id, sizes.length ? size : '')
+          const lowLabel = lowStockLabel(left)
           return (
           <article key={p.id} className="flex flex-col overflow-hidden rounded-md bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
             <div className="aspect-square overflow-hidden bg-gradient-to-br from-brand/10 to-gold/25 flex items-center justify-center relative">
@@ -85,20 +92,25 @@ export default function Store() {
               )}
               {sizes.length > 0 && !unavailable && (
                 <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={`Choose a size for ${p.name}`}>
-                  {sizes.map(s => (
-                    <button key={s} onClick={() => setPicked(cur => ({ ...cur, [p.id]: s }))} aria-pressed={size === s}
-                      className={`min-w-10 px-3 py-1 rounded border text-sm font-semibold ${size === s ? 'bg-brand text-white border-brand' : 'bg-white text-brand border-brand/30 hover:border-brand'}`}>
-                      {s}
-                    </button>
-                  ))}
+                  {sizes.map(s => {
+                    const gone = !preorder && unitsLeft(stock, p.id, s) === 0
+                    return (
+                      <button key={s} onClick={() => setPicked(cur => ({ ...cur, [p.id]: s }))} aria-pressed={size === s} disabled={gone}
+                        title={gone ? `${s} is sold out` : undefined} aria-label={gone ? `${s}, sold out` : undefined}
+                        className={`min-w-10 px-3 py-1 rounded border text-sm font-semibold disabled:cursor-not-allowed disabled:border-ink/15 disabled:bg-ink/5 disabled:text-ink/40 disabled:line-through ${size === s ? 'bg-brand text-white border-brand' : 'bg-white text-brand border-brand/30 hover:border-brand'}`}>
+                        {s}
+                      </button>
+                    )
+                  })}
                 </div>
               )}
+              {lowLabel && <p className="mt-2 text-sm font-semibold text-red-700">{lowLabel}</p>}
               <div className="flex items-center justify-between mt-4">
                 <span className="font-bold text-brand">{comingSoon && !(p.price > 0) ? 'Price to be announced' : ugx(p.price)}</span>
                 <button onClick={() => add(p, size)} disabled={unavailable || needsSize}
                   className={`inline-flex items-center gap-2 font-semibold px-4 py-2 rounded-md disabled:cursor-not-allowed ${comingSoon ? 'bg-[#e6e8ec] text-[#3f5e8a]' : 'bg-gold text-brand-dark hover:brightness-110 disabled:opacity-50 disabled:hover:brightness-100'}`}>
                   {preorder && !unavailable && !needsSize && <BookIcon />}
-                  {p.soldOut ? 'Sold out' : comingSoon ? 'Coming soon' : needsSize ? 'Choose a size' : preorder ? 'Pre-order' : 'Add to cart'}
+                  {soldOut ? 'Sold out' : comingSoon ? 'Coming soon' : needsSize ? 'Choose a size' : preorder ? 'Pre-order' : 'Add to cart'}
                 </button>
               </div>
             </div>
