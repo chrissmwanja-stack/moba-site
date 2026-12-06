@@ -59,7 +59,7 @@ function SectionHeading({ id, eyebrow, children, light = false }) {
 }
 
 export default function About() {
-  const { about, stats } = useContent()
+  const { about } = useContent()
   const { motto, governance } = about
   const foundation = [
     ['purpose', 'Our purpose', about.purpose, 'bg-brand-dark text-white', 'text-gold', 'bg-gold', 'text-white'],
@@ -108,17 +108,6 @@ export default function About() {
           className="aspect-4/3 w-full rounded-md border-b-4 border-gold object-cover shadow-md"
         />
       </section>
-
-      {stats?.length > 0 && (
-        <section aria-label="MOBA in numbers" className="mx-auto mt-10 grid max-w-6xl grid-cols-3 gap-4 px-4">
-          {stats.map(s => (
-            <div key={s.label} className="rounded-md border-t border-brand/10 bg-white p-4 text-center shadow-sm">
-              <p className="font-display text-3xl font-bold text-brand">{s.value}</p>
-              <p className="mt-1 text-xs text-ink/70 sm:text-sm">{s.label}</p>
-            </div>
-          ))}
-        </section>
-      )}
 
       {/* Purpose, vision, mission and promise */}
       <section aria-labelledby="purpose" className="mt-16 scroll-mt-20 bg-[#f6f7f9] py-14">
