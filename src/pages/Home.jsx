@@ -49,7 +49,7 @@ function EventCard({ item }) {
 }
 
 export default function Home() {
-  const { projects, news, photos, about, stats } = useContent()
+  const { projects, news, photos, about } = useContent()
   const background = useBackground('home')
   const today = new Date().toISOString().slice(0, 10)
   const articles = newsAndEvents(news)
@@ -88,20 +88,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* At-a-glance stats */}
-      {stats.length > 0 && (
-        <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4">
-          <div className="grid overflow-hidden rounded-md bg-white shadow-lg sm:grid-cols-3">
-            {stats.map((s, i) => (
-              <div key={s.label} className={`px-5 py-6 text-center ${i ? 'border-t border-brand/10 sm:border-l sm:border-t-0' : ''}`}>
-                <p className="font-display text-3xl font-bold text-brand md:text-4xl">{s.value}</p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand/70">{s.label}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       {/* About MOBA */}
       <section className="mt-16 bg-brand-dark py-14 text-white md:mt-20 md:py-20">
