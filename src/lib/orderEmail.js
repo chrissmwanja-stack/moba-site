@@ -14,7 +14,7 @@ function itemLines(order) {
 }
 
 export function buildCustomerEmail(order, customer, { replyTo = 'info@mwirian.org', siteName = 'Mwiri Old Boys Association' } = {}) {
-  const subject = `Your MOBA store order ${order.ref}`
+  const subject = `We have received your order ${order.ref}`
   const paymentText = paidNow(order)
     ? `You told us you have paid ${ugx(order.total_ugx)} through ${customer.payment_method || 'mobile money'} (reference ${customer.payment_reference}). We will check the payment against the MOBA merchant account before confirming your order.`
     : `You pay ${ugx(order.total_ugx)} when your order is delivered.`
@@ -25,7 +25,7 @@ export function buildCustomerEmail(order, customer, { replyTo = 'info@mwirian.or
   const text = [
     `Hello ${firstName(customer.name)},`,
     '',
-    `Thank you for your order. Your reference is ${order.ref}. Please keep it and quote it if you contact us.`,
+    `Thank you. We have received your order. Your reference is ${order.ref}. Please keep it and quote it if you contact us.`,
     '',
     ...itemLines(order),
     `Total: ${ugx(order.total_ugx)}`,
@@ -40,9 +40,9 @@ export function buildCustomerEmail(order, customer, { replyTo = 'info@mwirian.or
 
   const rows = order.items.map(i => `<tr><td style="padding:6px 0">${esc(i.qty)} &times; ${esc(i.name)}</td><td style="padding:6px 0;text-align:right;white-space:nowrap">${esc(ugx(i.qty * i.price))}</td></tr>`).join('')
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#1c2430;max-width:560px;margin:0 auto;line-height:1.5">
-<h2 style="color:#0b2a5b;margin:0 0 8px">Thank you for your order</h2>
+<h2 style="color:#0b2a5b;margin:0 0 8px">We have received your order</h2>
 <p>Hello ${esc(firstName(customer.name))},</p>
-<p>Your order reference is <strong style="font-size:18px">${esc(order.ref)}</strong>. Please keep it and quote it if you contact us.</p>
+<p>Thank you. Your order reference is <strong style="font-size:18px">${esc(order.ref)}</strong>. Please keep it and quote it if you contact us.</p>
 <table style="width:100%;border-collapse:collapse;border-top:1px solid #d9dee6;border-bottom:1px solid #d9dee6">${rows}
 <tr><td style="padding:8px 0;font-weight:bold;border-top:1px solid #d9dee6">Total</td><td style="padding:8px 0;text-align:right;font-weight:bold;border-top:1px solid #d9dee6">${esc(ugx(order.total_ugx))}</td></tr></table>
 <p>${esc(paymentText)}</p>

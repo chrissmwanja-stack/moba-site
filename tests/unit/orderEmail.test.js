@@ -10,7 +10,7 @@ const customer = { name: 'Chris Mwanja', phone: '0700000000', email: 'c@example.
 
 test('customer email shows the reference, lines, total and what happens next', () => {
   const m = buildCustomerEmail(order, customer)
-  assert.match(m.subject, /MOBA-7K2Q9X/)
+  assert.match(m.subject, /We have received your order MOBA-7K2Q9X/)
   assert.match(m.text, /Hello Chris,/)
   assert.match(m.text, /2 x Heritage Tee \(Navy\), size L/)
   assert.match(m.text, /Total: UGX 150,000/)
