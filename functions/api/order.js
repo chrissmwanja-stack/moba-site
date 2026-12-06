@@ -8,7 +8,7 @@
 // Settings (Pages > Settings > Variables and secrets, Production):
 //   SUPABASE_URL, SUPABASE_ANON_KEY   the same public values as VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY
 //   RESEND_API_KEY   (secret)         lets the site send the emails. Without it orders still work, with no emails from here.
-//   ORDER_FROM       optional         sender, default  MOBA Store <orders@mwirian.org>  (the domain must be verified in Resend)
+//   ORDER_FROM       optional         sender, default  MOBA Store <info@mwirian.org>  (the domain must be verified in Resend)
 //   ORDER_NOTIFY_TO  optional         where MOBA is told about orders, default info@mwirian.org
 //   ORDER_REPLY_TO   optional         where customer replies go, default info@mwirian.org
 // Never put a service-role key here: the public anon key is enough, because the database function does the checking.
@@ -75,7 +75,7 @@ export async function onRequestPost({ request, env }) {
   let emailed = false
   let adminNotified = false
   if (env.RESEND_API_KEY) {
-    const from = env.ORDER_FROM || 'MOBA Store <orders@mwirian.org>'
+    const from = env.ORDER_FROM || 'MOBA Store <info@mwirian.org>'
     const replyTo = env.ORDER_REPLY_TO || 'info@mwirian.org'
     const notifyTo = env.ORDER_NOTIFY_TO || 'info@mwirian.org'
     const customer = {
