@@ -1,6 +1,16 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
 export default function NotFound() {
+  // The host serves this single-page app for every address, so tell search engines this one is not a real page.
+  useEffect(() => {
+    const tag = document.createElement('meta')
+    tag.name = 'robots'
+    tag.content = 'noindex'
+    document.head.appendChild(tag)
+    return () => tag.remove()
+  }, [])
+
   return (
     <section className="max-w-xl mx-auto px-4 py-24 text-center">
       <img src="/moba-shield.webp" alt="" className="h-28 mx-auto opacity-90" />
