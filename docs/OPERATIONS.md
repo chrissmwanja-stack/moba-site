@@ -45,6 +45,16 @@ npm run test:security
 
 A production smoke failure is a release signal: inspect the Playwright artifact, identify whether the fault is code, content, environment, hosting or Supabase, and roll back a code deployment when necessary. Do not repair production by repeatedly submitting real forms or orders.
 
+### Share previews and real 404s (Cloudflare Pages Function)
+
+`functions/_middleware.js` runs in front of page addresses (not images, scripts or other files; see `public/_routes.json`) and writes the page's own title, description and share picture into the HTML, so a news story shared on WhatsApp or Facebook shows that story instead of the generic home page. It also returns a real 404 status, with the same friendly not-found screen, for addresses the site does not have. Titles and descriptions come from `src/lib/pageMeta.js`, the same file the browser uses.
+
+- News, project and archive previews read the published content from Supabase and keep it for 5 minutes, so a newly published story is previewed correctly within a few minutes with no rebuild. If Supabase does not answer, the content that ships with the site is used.
+- To enable this, add two runtime variables in **Cloudflare → Workers & Pages → the project → Settings → Variables and secrets (Production)**: `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the same public values as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; build variables are not visible to the function at runtime). Never use a service-role key. Without them, fixed pages still get their own previews, and news, project and archive pages use the content that ships with the site.
+- Local test: build, then run `npx wrangler pages dev dist` and open the address it prints.
+- Test a real share with the Facebook Sharing Debugger and by sending a link to yourself on WhatsApp. Some apps are fussy about WebP pictures; use a JPEG cover for newsletters and important stories.
+- This only works on Cloudflare Pages. The site's `_redirects`, `_headers` and this function are Pages features.
+
 ## 3. Publishing website content
 
 1. Sign in through `/admin/login` and open `/admin/content`.

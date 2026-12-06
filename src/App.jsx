@@ -34,64 +34,15 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
 const AdminContent = lazy(() => import('./pages/AdminContent.jsx'))
 const AdminActivity = lazy(() => import('./pages/AdminActivity.jsx'))
-import { site } from './data/content.js'
-import { findProjectSpotlight } from './data/projectSpotlights.js'
 import { useContent } from './lib/siteContent.js'
-import { newsSlug } from './lib/news.js'
-import { archiveStory, findArchive } from './lib/archives.js'
-
-// One title and description per page, so browser tabs, shares and search results are specific.
-const meta = {
-  '/': { title: `${site.name} | ${site.fullName}` },
-  '/about': { title: 'About MOBA', description: `Who we are, what we stand for and who leads the ${site.fullName}.` },
-  '/history': { title: 'Our History', description: `The milestones that made ${site.name} what it is today.` },
-  '/leadership': { title: 'Leadership', description: 'The executive committee serving MOBA.' },
-  '/projects': { title: 'Projects', description: 'What the Mwiri Old Boys Association has built and supported over the years.' },
-  '/news': { title: 'News & Events', description: 'Reunions, meetings and news from the MOBA family.' },
-  '/gallery': { title: 'Photo Gallery', description: 'Moments from MOBA reunions, projects and events.' },
-  '/store': { title: 'Store', description: 'MOBA memorabilia: ties, blazers, caps and more. Order online, pay on delivery.' },
-  '/cart': { title: 'Your Cart' },
-  '/membership': { title: 'Membership', description: 'Join the Mwiri Old Boys Association as an annual or life member.' },
-  '/funeral-cover': { title: 'MOBA Group Last Expense Insurance', description: 'Group Last Expense Insurance for MOBA members and eligible family members, in partnership with Kenbright and Prudential.' },
-  '/contact': { title: 'Contact Us', description: 'Write to the Mwiri Old Boys Association.' },
-  '/cohorts': { title: 'Branches & Cohorts', description: 'Find your MOBA branch or your year group.' },
-  '/support': { title: 'Support MOBA', description: 'Donate, shop for memorabilia or join the association.' },
-  '/donate': { title: 'Donate', description: 'Give to MOBA projects and help build the Mwiri we want.' },
-  '/archives': { title: 'Archives', description: 'MOBA reports, minutes, newsletters and records from across the years.' },
-  '/prominent-mwirians': { title: 'Meet your fellow Mwirians', description: 'Old Boys whose service and achievements have made Mwiri proud.' },
-  '/update-details': { title: 'Update Your Details', description: 'Keep your contact details current on the MOBA register.' },
-  '/privacy': { title: 'Privacy' },
-  '/member': { title: 'Your Membership' },
-  '/member/profile': { title: 'My Member Profile' },
-  '/member/login': { title: 'Member Login', description: 'Sign in or create your MOBA member account.' },
-  '/member/reset': { title: 'Reset Password' },
-}
-const defaultDescription = 'The home of the Mwiri Old Boys Association: our history, our projects and our community since 1911.'
-
-// Fixed pages use the table above; each news article uses its own title and excerpt.
-function metaFor(pathname, news, projects, archives) {
-  const path = pathname.replace(/\/$/, '') || '/'
-  if (path.startsWith('/projects/')) {
-    const item = findProjectSpotlight(path.slice('/projects/'.length), projects)
-    return item && { title: item.title, description: item.description?.slice(0, 160) }
-  }
-  if (path.startsWith('/news/')) {
-    const item = news.find(n => newsSlug(n) === path.slice('/news/'.length))
-    return item && { title: item.title, description: item.excerpt?.slice(0, 160) }
-  }
-  if (path.startsWith('/archives/')) {
-    const item = findArchive(archives, path.slice('/archives/'.length))
-    return item && { title: item.title, description: (item.summary || archiveStory(item)[0] || '').slice(0, 160) }
-  }
-  return meta[path]
-}
+import { metaFor, titleFor, defaultDescription } from './lib/pageMeta.js'
 
 function PageMeta() {
   const { pathname } = useLocation()
   const { news, projects, archives } = useContent()
   useEffect(() => {
     const m = metaFor(pathname, news, projects, archives)
-    document.title = !m ? `Page not found | ${site.name}` : pathname === '/' ? m.title : `${m.title} | ${site.name}`
+    document.title = titleFor(pathname, m)
     const desc = document.querySelector('meta[name="description"]')
     if (desc) desc.setAttribute('content', m?.description || defaultDescription)
   }, [pathname, news, projects, archives])

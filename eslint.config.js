@@ -30,6 +30,10 @@ export default [
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ['functions/**/*.js'],
+    languageOptions: { globals: { ...globals.serviceworker, HTMLRewriter: 'readonly' } },
+  },
+  {
     files: ['tests/browser/**/*.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
