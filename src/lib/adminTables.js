@@ -17,6 +17,8 @@ export const TABS = [
     fields: [
       ['Email', r => r.email], ['Phone', r => r.phone], ['MOBA number', r => r.moba_number],
       ['Cohort', r => r.cohort], ['House', r => r.house], ['Subscribed until', r => r.paid_until], ['Life member', r => (r.life_member ? 'Yes' : '')],
+      ['Year left', r => r.year_left], ['Location', r => r.location], ['Profession', r => r.profession],
+      ['Happy to help with', r => list(r.help_with).join(', ')],
       ['Approved', r => (r.approved_at ? when(r.approved_at) : '')],
     ],
   },

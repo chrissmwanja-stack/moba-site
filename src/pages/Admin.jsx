@@ -7,6 +7,8 @@ import { houses } from '../data/content.js'
 import { getRole } from '../lib/contentAdmin.js'
 import EditorGate from '../components/admin/EditorGate.jsx'
 import { stopEditing } from '../lib/editors.js'
+import MemberEditForm from '../components/admin/MemberEditForm.jsx'
+import { memberRpcArgs, rowChangesFromForm } from '../lib/memberEdit.js'
 
 const LIMIT = 500
 const EMPTY_ROWS = []
@@ -69,6 +71,14 @@ export default function Admin() {
       const byRow = new Map((notes || []).map(n => [n[key], n.admin_notes]))
       rows = rows.map(x => ({ ...x, admin_notes: byRow.get(x.id) || '' }))
     }
+    if (t.id === 'register' && rows.length) {
+      // Profile fields live in member_profiles (one row per login); merge them in so the edit form can show them.
+      const { data: profiles, error: profilesError } = await supabase.from('member_profiles')
+        .select('user_id,year_left,location,profession,help_with').in('user_id', rows.map(x => x.user_id))
+      if (profilesError) { setState('error'); setNotice(`Could not load member profiles: ${profilesError.message}`); return }
+      const byUser = new Map((profiles || []).map(p => [p.user_id, p]))
+      rows = rows.map(x => { const p = byUser.get(x.user_id); return p ? { ...x, year_left: p.year_left, location: p.location, profession: p.profession, help_with: p.help_with || [] } : x })
+    }
     setRows(r => ({ ...r, [t.id]: rows }))
     setState('ready'); setNotice('')
   }, [])
@@ -123,6 +133,16 @@ export default function Admin() {
     setRows(r => ({ ...r, [tabId]: r[tabId].map(x => (x.id === row.id ? { ...x, ...changes } : x)) }))
     setNotice('')
     if ('status' in changes) loadCounts()
+    return true
+  }
+
+  // Admin correction of a member's details (name, contact, cohort/house before a number exists, profile fields).
+  async function saveDetails(row, form) {
+    const { data, error } = await supabase.rpc('moba_admin_update_member_details', memberRpcArgs(row.id, form))
+    if (error) { setNotice(`Could not save member details: ${error.message}`); return false }
+    const saved = Array.isArray(data) ? data[0] : data
+    setRows(r => ({ ...r, register: r.register.map(x => (x.id === row.id ? { ...x, ...saved, ...rowChangesFromForm(form) } : x)) }))
+    setNotice('')
     return true
   }
 
@@ -220,7 +240,7 @@ export default function Admin() {
         {state === 'ready' && current.length >= LIMIT && <p className="mt-4 text-sm text-ink/70">Showing the latest {LIMIT}. Older submissions are still in the database.</p>}
 
         <ul className="mt-6 space-y-4">
-          {shown.map(r => <Card key={r.id} row={r} tab={tab} onPatch={patch} onDelete={remove} />)}
+          {shown.map(r => <Card key={r.id} row={r} tab={tab} onPatch={patch} onDelete={remove} onSaveDetails={saveDetails} />)}
         </ul>
       </section>
     </EditorGate>
@@ -256,8 +276,9 @@ function FileLinks({ files }) {
   )
 }
 
-function Card({ row, tab, onPatch, onDelete }) {
+function Card({ row, tab, onPatch, onDelete, onSaveDetails }) {
   const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [notes, setNotes] = useState(row.admin_notes || '')
   const [saving, setSaving] = useState(false)
   const fresh = row.status === (tab.newStatus || 'new')
@@ -306,6 +327,9 @@ function Card({ row, tab, onPatch, onDelete }) {
           </dl>
           {tab.files && <FileLinks files={row.files} />}
           {tab.id === 'register' && row.moba_number && <p className="rounded-md bg-gold/15 p-3 text-sm text-ink/80">Cohort and house are locked because this member has a permanent MOBA number. Use the secretary’s verified number-correction process if the register is wrong.</p>}
+          {tab.id === 'register' && (editing
+            ? <MemberEditForm row={row} onSave={form => onSaveDetails(row, form)} onCancel={() => setEditing(false)} />
+            : <button onClick={() => setEditing(true)} className="rounded-md border-2 border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-brand hover:text-white">Edit member details</button>)}
           {tab.edit && (
             <div className="grid gap-3 sm:grid-cols-3">
               {tab.edit.filter(([key]) => !(tab.id === 'register' && row.moba_number && ['cohort', 'house'].includes(key))).map(([key, label, kind]) => (

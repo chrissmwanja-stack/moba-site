@@ -5,7 +5,7 @@
 export const AREAS = [
   { id: 'all', label: 'Everything' },
   { id: 'content', label: 'Website content', tables: ['site_content'] },
-  { id: 'register', label: 'Member register', tables: ['members', 'member_admin_notes'] },
+  { id: 'register', label: 'Member register', tables: ['members', 'member_profiles', 'member_admin_notes'] },
   { id: 'orders', label: 'Store orders', tables: ['orders'] },
   { id: 'membership', label: 'Membership applications', tables: ['membership_applications'] },
   { id: 'funeral', label: 'Funeral cover', tables: ['funeral_enrolments'] },
@@ -14,7 +14,7 @@ export const AREAS = [
 ]
 
 const TABLE_NAMES = {
-  site_content: 'Website content', members: 'Member register', member_admin_notes: 'Member note',
+  site_content: 'Website content', members: 'Member register', member_profiles: 'Member profile', member_admin_notes: 'Member note',
   orders: 'Store order', membership_applications: 'Membership application', funeral_enrolments: 'Funeral cover',
   member_updates: 'Member details', member_profile_change_requests: 'Profile request',
   member_profile_change_admin_notes: 'Profile request note',
