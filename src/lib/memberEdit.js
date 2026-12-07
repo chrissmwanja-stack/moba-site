@@ -59,3 +59,24 @@ export function rowChangesFromForm(form) {
     help_with: [...form.help_with],
   }
 }
+
+// ---- Correcting cohort/house on a member who already has a MOBA number (reissues the number) ----
+
+export function numberCorrectionDefaults(row) {
+  return { cohort: asText(row.cohort), house: asText(row.house), reason: '' }
+}
+
+export function numberCorrectionProblems(form, row) {
+  const out = []
+  const cohort = form.cohort.trim()
+  if (!isYear(cohort)) out.push('Enter the correct cohort as a four-digit year.')
+  if (!form.house) out.push('Choose the correct house.')
+  if (cohort === asText(row.cohort) && form.house === asText(row.house)) out.push('Change the cohort or the house first.')
+  const reason = form.reason.trim()
+  if (reason.length < 5 || reason.length > 500) out.push('Write a short reason (5 to 500 characters), for example “Member confirmed cohort 1995”.')
+  return out
+}
+
+export function numberCorrectionArgs(memberId, form) {
+  return { p_member_id: memberId, p_cohort: Number(form.cohort.trim()), p_house: form.house, p_reason: form.reason.trim() }
+}

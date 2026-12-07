@@ -8,7 +8,7 @@ import { getRole } from '../lib/contentAdmin.js'
 import EditorGate from '../components/admin/EditorGate.jsx'
 import { stopEditing } from '../lib/editors.js'
 import MemberEditForm from '../components/admin/MemberEditForm.jsx'
-import { memberRpcArgs, rowChangesFromForm } from '../lib/memberEdit.js'
+import { memberRpcArgs, numberCorrectionArgs, rowChangesFromForm } from '../lib/memberEdit.js'
 
 const LIMIT = 500
 const EMPTY_ROWS = []
@@ -146,6 +146,16 @@ export default function Admin() {
     return true
   }
 
+  // Wrong cohort/house on a member who already has a number: reissues the number (see the migration).
+  async function correctNumber(row, form) {
+    const { data, error } = await supabase.rpc('moba_admin_correct_member_number', numberCorrectionArgs(row.id, form))
+    if (error) { setNotice(`Could not correct the MOBA number: ${error.message}`); return false }
+    const saved = Array.isArray(data) ? data[0] : data
+    setRows(r => ({ ...r, register: r.register.map(x => (x.id === row.id ? { ...x, ...saved } : x)) }))
+    setNotice('')
+    return true
+  }
+
   async function remove(row) {
     const isMember = tab.id === 'register'
     const warning = isMember
@@ -240,7 +250,7 @@ export default function Admin() {
         {state === 'ready' && current.length >= LIMIT && <p className="mt-4 text-sm text-ink/70">Showing the latest {LIMIT}. Older submissions are still in the database.</p>}
 
         <ul className="mt-6 space-y-4">
-          {shown.map(r => <Card key={r.id} row={r} tab={tab} onPatch={patch} onDelete={remove} onSaveDetails={saveDetails} />)}
+          {shown.map(r => <Card key={r.id} row={r} tab={tab} onPatch={patch} onDelete={remove} onSaveDetails={saveDetails} onCorrectNumber={correctNumber} />)}
         </ul>
       </section>
     </EditorGate>
@@ -276,7 +286,7 @@ function FileLinks({ files }) {
   )
 }
 
-function Card({ row, tab, onPatch, onDelete, onSaveDetails }) {
+function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   const [notes, setNotes] = useState(row.admin_notes || '')
@@ -328,7 +338,7 @@ function Card({ row, tab, onPatch, onDelete, onSaveDetails }) {
           {tab.files && <FileLinks files={row.files} />}
           {tab.id === 'register' && row.moba_number && <p className="rounded-md bg-gold/15 p-3 text-sm text-ink/80">Cohort and house are locked because this member has a permanent MOBA number. Use the secretary’s verified number-correction process if the register is wrong.</p>}
           {tab.id === 'register' && (editing
-            ? <MemberEditForm row={row} onSave={form => onSaveDetails(row, form)} onCancel={() => setEditing(false)} />
+            ? <MemberEditForm row={row} onSave={form => onSaveDetails(row, form)} onCorrectNumber={form => onCorrectNumber(row, form)} onCancel={() => setEditing(false)} />
             : <button onClick={() => setEditing(true)} className="rounded-md border-2 border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-brand hover:text-white">Edit member details</button>)}
           {tab.edit && (
             <div className="grid gap-3 sm:grid-cols-3">

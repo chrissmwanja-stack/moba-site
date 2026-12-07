@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { HELP_OPTIONS, memberFormFromRow, memberFormProblems, memberRpcArgs, rowChangesFromForm } from '../../src/lib/memberEdit.js'
+import { HELP_OPTIONS, memberFormFromRow, memberFormProblems, memberRpcArgs, numberCorrectionArgs, numberCorrectionDefaults, numberCorrectionProblems, rowChangesFromForm } from '../../src/lib/memberEdit.js'
 
 const row = { id: 'm1', name: 'John Okello', email: 'john@example.com', phone: '+256700000000', cohort: 1995, house: 'Hannington', moba_number: null, year_left: 1995, location: 'Jinja', profession: 'Engineer', help_with: ['Reunions and events'] }
 
@@ -45,4 +45,18 @@ test('row changes mirror what was saved', () => {
   assert.equal(c.cohort, null)
   assert.equal(c.location, 'Kampala')
   assert.equal(c.year_left, 1995)
+})
+
+test('number correction needs a changed cohort or house, valid values and a reason', () => {
+  const numbered = { ...row, cohort: 2001, house: 'Willis', moba_number: 'MWI-2001-WLS-002' }
+  const same = numberCorrectionDefaults(numbered)
+  assert.equal(numberCorrectionProblems({ ...same, reason: 'Member confirmed 1995' }, numbered).length, 1) // nothing changed
+  assert.equal(numberCorrectionProblems({ ...same, cohort: '1995' }, numbered).length, 1)                  // no reason
+  assert.equal(numberCorrectionProblems({ cohort: '95', house: '', reason: '' }, numbered).length, 3)
+  assert.deepEqual(numberCorrectionProblems({ ...same, cohort: '1995', reason: 'Member confirmed 1995' }, numbered), [])
+})
+
+test('number correction RPC arguments', () => {
+  assert.deepEqual(numberCorrectionArgs('m1', { cohort: ' 1995 ', house: 'Willis', reason: ' Member confirmed 1995 ' }),
+    { p_member_id: 'm1', p_cohort: 1995, p_house: 'Willis', p_reason: 'Member confirmed 1995' })
 })
