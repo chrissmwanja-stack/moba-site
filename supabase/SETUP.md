@@ -91,3 +91,11 @@ Orders are created only by the database function `place_store_order`. The browse
 5. Place one test order (pay on delivery). Check the confirmation email arrives, the order shows in Admin > Store orders, then cancel it.
 6. Run `migrations/202612060002_close_direct_order_insert.sql`. From then on nobody can insert into `orders` directly.
 7. **Stock:** `/admin/stock` (admins and editors). Type how many you have for each product or size. An empty box means "not counted" and the item stays available. Orders reduce the count; marking an order **Cancelled** puts its items back (once). Pre-order items are never limited by stock.
+
+## Reply by email from the admin dashboard
+
+Admin > any card with an email address (Messages, Member register, Store orders, Membership, Funeral cover...) has a **Reply by email** button.
+
+1. Run `supabase/migrations/202612070003_admin_email_log.sql` in the SQL Editor. It records who emailed which address (not the message text).
+2. It uses the same Cloudflare settings as store orders: `SUPABASE_URL`, `SUPABASE_ANON_KEY` and the secret `RESEND_API_KEY`. Optional: `REPLY_FROM` (default `Mwiri Old Boys Association <info@mwirian.org>`, the domain must be verified in Resend), `ORDER_NOTIFY_TO` (the association inbox that receives a BCC copy of every reply) and `ORDER_REPLY_TO` (where the member's answer goes). Both default to `info@mwirian.org`.
+3. Only a signed-in administrator can send: the website function checks this with the database before it sends anything. Without `RESEND_API_KEY` the button shows a link that opens the message in your own email app instead.

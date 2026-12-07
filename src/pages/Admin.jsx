@@ -9,6 +9,8 @@ import EditorGate from '../components/admin/EditorGate.jsx'
 import { stopEditing } from '../lib/editors.js'
 import MemberEditForm from '../components/admin/MemberEditForm.jsx'
 import { memberRpcArgs, numberCorrectionArgs, rowChangesFromForm } from '../lib/memberEdit.js'
+import ReplyForm from '../components/admin/ReplyForm.jsx'
+import { defaultReplySubject, replyEmailFor, replyNameFor } from '../lib/adminReply.js'
 
 const LIMIT = 500
 const EMPTY_ROWS = []
@@ -156,6 +158,24 @@ export default function Admin() {
     return true
   }
 
+  // Emails the person on this card. The server function checks that the caller is an administrator.
+  async function sendReply(row, { subject, message }) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) return { ok: false, error: 'Your sign-in has expired. Sign in again.' }
+      const res = await fetch('/api/admin-reply', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ to: replyEmailFor(row), name: replyNameFor(row), subject, message, table: tab.table, recordId: row.id }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.ok) return { ok: true }
+      return { ok: false, error: data.error || 'The reply could not be sent.', unavailable: Boolean(data.unavailable) }
+    } catch {
+      return { ok: false, error: 'Could not reach the website server. Check your connection and try again.' }
+    }
+  }
+
   async function remove(row) {
     const isMember = tab.id === 'register'
     const warning = isMember
@@ -250,7 +270,7 @@ export default function Admin() {
         {state === 'ready' && current.length >= LIMIT && <p className="mt-4 text-sm text-ink/70">Showing the latest {LIMIT}. Older submissions are still in the database.</p>}
 
         <ul className="mt-6 space-y-4">
-          {shown.map(r => <Card key={r.id} row={r} tab={tab} onPatch={patch} onDelete={remove} onSaveDetails={saveDetails} onCorrectNumber={correctNumber} />)}
+          {shown.map(r => <Card key={r.id} row={r} tab={tab} onPatch={patch} onDelete={remove} onSaveDetails={saveDetails} onCorrectNumber={correctNumber} onReply={sendReply} />)}
         </ul>
       </section>
     </EditorGate>
@@ -286,9 +306,12 @@ function FileLinks({ files }) {
   )
 }
 
-function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber }) {
+function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber, onReply }) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [replying, setReplying] = useState(false)
+  const [replied, setReplied] = useState('')
+  const replyTo = replyEmailFor(row)
   const [notes, setNotes] = useState(row.admin_notes || '')
   const [saving, setSaving] = useState(false)
   const fresh = row.status === (tab.newStatus || 'new')
@@ -336,6 +359,17 @@ function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber }) {
             })}
           </dl>
           {tab.files && <FileLinks files={row.files} />}
+          {replyTo && (replying
+            ? <ReplyForm to={replyTo} name={replyNameFor(row)} defaultSubject={defaultReplySubject(tab.id, row)}
+                onSend={m => onReply(row, m)} onCancel={() => setReplying(false)}
+                onSent={() => {
+                  setReplying(false); setReplied(`Reply sent to ${replyTo}.`)
+                  if (tab.id === 'messages' && row.status === 'new') onPatch(row, { status: 'answered' })
+                }} />
+            : <div className="flex flex-wrap items-center gap-3">
+                <button onClick={() => { setReplied(''); setReplying(true) }} className="rounded-md border-2 border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-brand hover:text-white">Reply by email</button>
+                {replied && <p role="status" className="text-sm font-semibold text-green-800">{replied}</p>}
+              </div>)}
           {tab.id === 'register' && row.moba_number && <p className="rounded-md bg-gold/15 p-3 text-sm text-ink/80">Cohort and house are locked because this member has a permanent MOBA number. Use the secretary’s verified number-correction process if the register is wrong.</p>}
           {tab.id === 'register' && (editing
             ? <MemberEditForm row={row} onSave={form => onSaveDetails(row, form)} onCorrectNumber={form => onCorrectNumber(row, form)} onCancel={() => setEditing(false)} />
