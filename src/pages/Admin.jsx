@@ -14,6 +14,7 @@ import MemberEditForm from '../components/admin/MemberEditForm.jsx'
 import { memberRpcArgs, numberCorrectionArgs, rowChangesFromForm } from '../lib/memberEdit.js'
 import ReceiptPanel from '../components/admin/ReceiptPanel.jsx'
 import { emailPendingReceipt } from '../lib/receiptApi.js'
+import { orderConfirmation } from '../lib/orderConfirmation.js'
 import ReplyForm from '../components/admin/ReplyForm.jsx'
 import { defaultReplySubject, replyEmailFor, replyNameFor } from '../lib/adminReply.js'
 
@@ -159,6 +160,7 @@ export default function Admin() {
     setNotice('')
     if ('status' in changes) {
       loadCounts()
+      if (tab.id === 'orders' && changes.status === 'confirmed' && row.status !== 'confirmed') await sendOrderConfirmation(row)
       if (changes.status === tab.receiptStatus) {
         const result = await emailPendingReceipt(tab.table, row.id)
         if (!result.ok) setNotice(result.error)
@@ -186,6 +188,20 @@ export default function Admin() {
     setRows(r => ({ ...r, register: r.register.map(x => (x.id === row.id ? { ...x, ...saved } : x)) }))
     setNotice('')
     return true
+  }
+
+  // Sent once per order: the email log shows whether it has already gone.
+  async function sendOrderConfirmation(row) {
+    const mark = text => setRows(r => ({ ...r, orders: r.orders.map(x => (x.id === row.id ? { ...x, confirmationNote: text } : x)) }))
+    if (!replyEmailFor(row)) { setNotice(`Order ${row.ref} is confirmed, but it has no email address, so no message was sent.`); return }
+    const mail = orderConfirmation(row)
+    const { data, error } = await supabase.from('admin_email_log').select('id')
+      .eq('source_id', row.id).eq('subject', mail.subject).eq('status', 'sent').limit(1)
+    if (error) { setNotice(`Order confirmed, but the message was not sent: ${error.message}`); return }
+    if (data.length) { mark('Confirmation email was already sent.'); return }
+    const result = await sendReply(row, mail)
+    if (result.ok) mark('Confirmation email sent.')
+    else setNotice(`Order ${row.ref} is confirmed, but the message was not sent: ${result.error}`)
   }
 
   // Emails the person on this card. The server function checks that the caller is an administrator.
@@ -400,6 +416,8 @@ function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber, onR
           </select>
         </label>
       </div>
+
+      {row.confirmationNote && <p role="status" className="mt-2 text-sm font-semibold text-green-800">{row.confirmationNote}</p>}
 
       <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="mt-4 rounded-md bg-brand/5 px-3 py-1.5 text-sm font-semibold text-brand hover:bg-brand/10">
         {open ? 'Hide details' : 'Show details'}
