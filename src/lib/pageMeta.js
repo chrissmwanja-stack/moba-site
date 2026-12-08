@@ -49,6 +49,7 @@ export function metaFor(pathname, news, projects, archives) {
     const item = findArchive(archives, path.slice('/archives/'.length))
     return item && { title: item.title, description: (item.summary || archiveStory(item)[0] || '').slice(0, 160), image: item.cover, type: 'article' }
   }
+  if (path.startsWith('/receipt/')) return { title: 'Receipt' }
   return meta[path]
 }
 
@@ -63,5 +64,5 @@ const isDetailPath = path => /^\/(projects|news|archives)\/[^/]+$/.test(path)
 // True for an address the site serves: a fixed page, a staff screen, or a news/project/archive detail page.
 export const isKnownPath = pathname => {
   const path = pathname.replace(/\/$/, '') || '/'
-  return path in meta || staffPaths.includes(path) || isDetailPath(path)
+  return path in meta || staffPaths.includes(path) || isDetailPath(path) || /^\/receipt\/[0-9a-f-]{36}$/i.test(path)
 }

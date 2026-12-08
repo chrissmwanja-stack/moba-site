@@ -16,3 +16,5 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
 }
+
+@media print { body header, body footer { display: none !important; } }

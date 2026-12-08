@@ -12,6 +12,8 @@ import EditorGate from '../components/admin/EditorGate.jsx'
 import { stopEditing } from '../lib/editors.js'
 import MemberEditForm from '../components/admin/MemberEditForm.jsx'
 import { memberRpcArgs, numberCorrectionArgs, rowChangesFromForm } from '../lib/memberEdit.js'
+import ReceiptPanel from '../components/admin/ReceiptPanel.jsx'
+import { emailPendingReceipt } from '../lib/receiptApi.js'
 import ReplyForm from '../components/admin/ReplyForm.jsx'
 import { defaultReplySubject, replyEmailFor, replyNameFor } from '../lib/adminReply.js'
 
@@ -155,7 +157,14 @@ export default function Admin() {
     if (error) { setNotice(`Could not save: ${error.message}`); return false }
     setRows(r => ({ ...r, [tabId]: r[tabId].map(x => (x.id === row.id ? { ...x, ...changes } : x)) }))
     setNotice('')
-    if ('status' in changes) loadCounts()
+    if ('status' in changes) {
+      loadCounts()
+      if (changes.status === tab.receiptStatus) {
+        const result = await emailPendingReceipt(tab.table, row.id)
+        if (!result.ok) setNotice(result.error)
+        setRows(r => ({ ...r, [tabId]: r[tabId].map(x => (x.id === row.id ? { ...x, receiptTick: Date.now() } : x)) }))
+      }
+    }
     return true
   }
 
@@ -369,6 +378,20 @@ function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber, onR
           <p className="text-lg font-semibold text-brand">{tab.title(row)}</p>
           <p className="text-sm text-ink/70">{when(row.created_at)}{tab.summary(row) ? `, ${tab.summary(row)}` : ''}</p>
         </div>
+        {tab.amountField && (
+          <label className="ml-auto text-sm font-medium">
+            {tab.amountField[1]}
+            <input key={row[tab.amountField[0]] ?? ''} inputMode="numeric" defaultValue={row[tab.amountField[0]] ?? ''}
+              disabled={row.status === tab.receiptStatus || row.status === 'active'}
+              onBlur={e => {
+                const v = e.target.value.replace(/[,\s]/g, '')
+                if (v && !/^\d+$/.test(v)) { window.alert('Enter the amount in whole shillings, digits only.'); return }
+                const next = v ? Number(v) : null
+                if (next !== (row[tab.amountField[0]] ?? null)) onPatch(row, { [tab.amountField[0]]: next })
+              }}
+              className="ml-2 w-32 rounded-md border border-ink/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand" />
+          </label>
+        )}
         <label className="text-sm font-medium">
           <span className="sr-only">Status</span>
           <select value={row.status} onChange={e => onPatch(row, { status: e.target.value })}
@@ -399,6 +422,7 @@ function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber, onR
               )
             })}
           </dl>
+          {tab.receiptStatus && <ReceiptPanel key={`${row.status}-${row.receiptTick || ''}`} table={tab.table} sourceId={row.id} />}
           {tab.files && <FileLinks files={row.files} />}
           {replyTo && (replying
             ? <ReplyForm to={replyTo} name={replyNameFor(row)} defaultSubject={defaultReplySubject(tab.id, row)}

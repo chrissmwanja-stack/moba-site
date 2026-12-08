@@ -24,7 +24,7 @@ export const TABS = [
     ],
   },
   {
-    id: 'orders', table: 'orders', label: 'Store orders', empty: 'No orders yet.',
+    id: 'orders', table: 'orders', receiptStatus: 'delivered', amountField: ['delivery_fee_ugx', 'Delivery fee (UGX)'], label: 'Store orders', empty: 'No orders yet.',
     statuses: ['new', 'confirmed', 'delivered', 'cancelled'],
     title: r => `${r.ref}: ${r.name}`,
     summary: r => r.payment_option === 'merchant_code'
@@ -41,7 +41,7 @@ export const TABS = [
     ],
   },
   {
-    id: 'membership', table: 'membership_applications', label: 'Membership', empty: 'No membership applications yet.',
+    id: 'membership', table: 'membership_applications', receiptStatus: 'paid', label: 'Membership', empty: 'No membership applications yet.',
     statuses: ['new', 'contacted', 'paid', 'rejected'],
     note: 'After checking the payment, mark it paid. For payments sent from a member dashboard this also sets the member\'s "Subscribed until" date to 31 December of the membership year, or ticks Life member for the Life plan. Payments from the public Membership form are not linked to a member, so set their date on the member card by hand.',
     title: r => r.name,
@@ -55,7 +55,7 @@ export const TABS = [
     ],
   },
   {
-    id: 'funeral', table: 'funeral_enrolments', label: 'Funeral cover', empty: 'No funeral cover enrolments yet.',
+    id: 'funeral', table: 'funeral_enrolments', receiptStatus: 'paid', amountField: ['amount_ugx', 'Amount received (UGX)'], label: 'Funeral cover', empty: 'No funeral cover enrolments yet.',
     statuses: ['new', 'contacted', 'paid', 'active', 'rejected'],
     title: r => r.name,
     summary: r => `${list(r.dependants).length} dependant${list(r.dependants).length === 1 ? '' : 's'}`,

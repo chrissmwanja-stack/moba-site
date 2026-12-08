@@ -29,6 +29,7 @@ import MemberLogin from './pages/MemberLogin.jsx'
 import Member from './pages/Member.jsx'
 import MemberProfile from './pages/MemberProfile.jsx'
 import MemberReset from './pages/MemberReset.jsx'
+import Receipt from './pages/Receipt.jsx'
 // Admin screens are large and only staff use them, so they load on demand instead of with every visit.
 const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'))
 const Admin = lazy(() => import('./pages/Admin.jsx'))
@@ -75,6 +76,7 @@ export default function App() {
           <Route path="/member/login" element={<MemberLogin />} />
           <Route path="/member/reset" element={<MemberReset />} />
           <Route path="/member" element={<Member />} />
+          <Route path="/receipt/:id" element={<Receipt />} />
           <Route path="/member/profile" element={<MemberProfile />} />
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />

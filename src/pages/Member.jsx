@@ -10,6 +10,7 @@ import { useCart } from '../context/CartContext.jsx'
 import { ugx } from '../lib/format.js'
 import SubscriptionPayment from '../components/SubscriptionPayment.jsx'
 import PaymentHistory from '../components/PaymentHistory.jsx'
+import MyReceipts from '../components/MyReceipts.jsx'
 import { fetchMyPaymentSubmissions } from '../lib/memberPayments.js'
 
 export default function Member() {
@@ -135,6 +136,7 @@ export default function Member() {
         )}
 
         {state === 'ready' && member && <PaymentHistory submissions={submissions} />}
+        {member && <MyReceipts />}
 
         {state === 'ready' && member && (
           <section aria-label="Member services" className="mt-8">

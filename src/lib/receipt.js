@@ -92,7 +92,7 @@ export function buildReceiptEmail(receipt, { replyTo = ASSOCIATION.email, siteNa
     `Receipt no: ${v.no}`,
     `Date: ${v.date}`,
     `Received from: ${v.payer.name}`,
-    v.reference && `Reference: ${v.reference}`,
+    v.reference ? `Reference: ${v.reference}` : false,
     '',
     ...v.lines.map(l => `${l.qty} x ${l.label} (${ugx(l.unit)} each) = ${ugx(l.total)}`),
     `Total received: ${ugx(v.total)}`,
