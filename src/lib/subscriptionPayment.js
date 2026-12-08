@@ -76,7 +76,8 @@ export function buildSubscriptionRow({ member, userEmail, tier, form }) {
     name: member.name,
     phone: String(form.phone).trim(),
     email: member.email || userEmail,
-    cohort: member.cohort != null ? String(member.cohort) : null,
+    // MPS-only members' cohort is the year they started P1, so say so: the treasurer then never reads it as an S1 year.
+    cohort: member.cohort != null ? (member.school === 'mps' ? `MPS ${member.cohort}` : String(member.cohort)) : null,
     payment_method: form.payment_method,
     payment_reference: String(form.payment_reference).trim().slice(0, 100),
     payment_phone: alreadyPaid ? null : text(form.payment_phone),

@@ -19,6 +19,14 @@ test('validation asks for each missing detail', () => {
   assert.match(validateSubscriptionForm({ ...good, payment_method: 'Already paid', payment_reference: '' }), /when and how/i)
 })
 
+test('an MPS-only member\'s cohort is marked MPS so the treasurer does not read it as an S1 year', () => {
+  const row = buildSubscriptionRow({ member: { ...member, school: 'mps', cohort: 2003 }, userEmail: 'login@example.com', tier, form: { ...good, covers_year: '2027' } })
+  assert.equal(row.cohort, 'MPS 2003')
+  assert.ok(row.cohort.length <= 10, 'the database allows at most 10 characters')
+  const both = buildSubscriptionRow({ member: { ...member, school: 'both' }, userEmail: 'login@example.com', tier, form: { ...good, covers_year: '2027' } })
+  assert.equal(both.cohort, '2001')
+})
+
 test('the row is linked to the member and takes identity from the member record', () => {
   const row = buildSubscriptionRow({ member, userEmail: 'login@example.com', tier, form: { ...good, covers_year: '2027', payment_reference: ' TXN123 ', payment_phone: ' 0701 ' } })
   assert.deepEqual(row, {

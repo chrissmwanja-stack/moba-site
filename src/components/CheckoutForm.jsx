@@ -111,7 +111,11 @@ export default function CheckoutForm({ kind, items, total, needsAddress = false,
         <input required placeholder="Full name" autoComplete="name" className={field} value={form.name} onChange={set('name')} />
         <input required type="tel" placeholder="Phone (Mobile Money)" autoComplete="tel" className={field} value={form.phone} onChange={set('phone')} />
         <input required type="email" placeholder="Email" autoComplete="email" className={field} value={form.email} onChange={set('email')} />
-        <input required placeholder="Cohort (e.g. 2001)" className={field} value={form.cohort} onChange={set('cohort')} />
+        <label className="block text-sm font-medium text-ink">
+          <span className="sr-only">Cohort</span>
+          <input required maxLength={10} placeholder="Cohort (year you started S1, e.g. 2001)" className={field} value={form.cohort} onChange={set('cohort')} />
+          <span className="mt-1 block text-xs font-normal text-ink/65">Went to Mwiri Primary School only? Write MPS and the year you started P1, for example MPS 2003.</span>
+        </label>
       </div>
       {kind === 'subscription' && !alreadyPaid && <PaymentInstructions amount={total} />}
       {kind === 'subscription' && (

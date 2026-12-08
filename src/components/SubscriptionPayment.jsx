@@ -50,6 +50,7 @@ export default function SubscriptionPayment({ member, userEmail, subscribed, sub
       from_name: row.name,
       Type: 'Member subscription payment',
       'MOBA number': member.moba_number || '',
+      ...(member.school === 'mps' || member.school === 'both' ? { School: member.school === 'mps' ? 'Mwiri Primary School only' : 'Mwiri Primary School and Mwiri College' } : {}),
       Plan: row.plan_name, ...(row.covers_year ? { 'Membership year': periodLabel(row.covers_year) } : {}), Amount: ugx(row.amount_ugx), Name: row.name, Phone: row.phone, Email: row.email,
       'Payment method': row.payment_method,
       [alreadyPaid ? 'Already paid: when and how' : 'Payment reference / transaction ID']: row.payment_reference,
