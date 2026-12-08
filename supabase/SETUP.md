@@ -99,3 +99,19 @@ Admin > any card with an email address (Messages, Member register, Store orders,
 1. Run `supabase/migrations/202612070003_admin_email_log.sql` in the SQL Editor. It records who emailed which address (not the message text).
 2. It uses the same Cloudflare settings as store orders: `SUPABASE_URL`, `SUPABASE_ANON_KEY` and the secret `RESEND_API_KEY`. Optional: `REPLY_FROM` (default `Mwiri Old Boys Association <info@mwirian.org>`, the domain must be verified in Resend), `ORDER_NOTIFY_TO` (the association inbox that receives a BCC copy of every reply) and `ORDER_REPLY_TO` (where the member's answer goes). Both default to `info@mwirian.org`.
 3. Only a signed-in administrator can send: the website function checks this with the database before it sends anything. Without `RESEND_API_KEY` the button shows a link that opens the message in your own email app instead.
+
+## Approvers (dashboard helpers)
+
+An **approver** can use `/admin` (all tabs: member register, store orders, membership, funeral cover, member details, profile requests, messages, contributions) when the administrator is away. They cannot edit or publish website content, change store stock, or see the activity log. What they change is still recorded in the activity log under their own name.
+
+1. Run `migrations/202612080002_dashboard_approvers.sql` in the SQL Editor (after the earlier ones; safe to run twice). Do this BEFORE deploying the website code that shows the approver screens.
+2. Each approver signs in with their own account (an existing member login works, or create one under Authentication > Users). Then run:
+
+   ```sql
+   insert into public.moba_approvers (user_id, name)
+   select id, 'Full Name' from auth.users where email = 'person@example.com';
+   ```
+
+3. They sign in at `/admin/login` and land on the dashboard. There is no shared login and no PIN for approvers.
+4. To switch someone off: `update public.moba_approvers set active = false where name = 'Full Name';`
+5. Approvers can delete members and correct member numbers, like administrators, but never staff accounts (admin, editor or approver).

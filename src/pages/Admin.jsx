@@ -6,6 +6,7 @@ import { TABS, toCsv, when } from '../lib/adminTables.js'
 import { houses } from '../data/content.js'
 import { SCHOOLS } from '../lib/members.js'
 import { getRole } from '../lib/contentAdmin.js'
+import { canOpen, homeFor } from '../lib/roles.js'
 import { MEMBERSHIP_FILTERS, membershipKind, printMemberList } from '../lib/memberList.js'
 import EditorGate from '../components/admin/EditorGate.jsx'
 import { stopEditing } from '../lib/editors.js'
@@ -27,6 +28,7 @@ const NOTE_SOURCES = {
 export default function Admin() {
   const navigate = useNavigate()
   const [user, setUser] = useState(null) // null while checking
+  const [role, setRole] = useState('admin') // 'admin' or 'approver' once checked
   const [tabId, setTabId] = useState(TABS[0].id)
   const [rows, setRows] = useState({}) // { [tabId]: row[] }
   const [counts, setCounts] = useState({}) // new (unread) per tab
@@ -46,8 +48,9 @@ export default function Admin() {
       if (!session) { navigate('/admin/login', { replace: true }); return }
       const { role } = await getRole()
       if (!live) return
-      if (role === 'editor') { navigate('/admin/content', { replace: true }); return } // editors manage content only
-      if (role !== 'admin') { await supabase.auth.signOut(); navigate('/admin/login', { replace: true }); return }
+      if (role === 'editor') { navigate(homeFor(role), { replace: true }); return } // editors manage content only
+      if (!canOpen(role, 'dashboard')) { await supabase.auth.signOut(); navigate('/admin/login', { replace: true }); return }
+      setRole(role)
       setUser(session.user)
     }
     check()
@@ -231,7 +234,7 @@ export default function Admin() {
   if (!user) return <><PageHeader variant="functional" title="MOBA Administration" /><p className="max-w-4xl mx-auto px-4 py-12">Checking administrator access…</p></>
 
   return (
-    <EditorGate role="admin">
+    <EditorGate role={role}>
       <PageHeader variant="functional" title="MOBA Administration" subtitle={`Signed in as ${user.email}`} />
       <section className="max-w-6xl mx-auto px-4 py-8 md:py-10">
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -265,8 +268,8 @@ export default function Admin() {
             ))}
           </div>
           <div className="flex items-center gap-4 text-sm">
-            <Link to="/admin/content" className="text-brand underline">Website content</Link>
-            <Link to="/admin/stock" className="text-brand underline">Store stock</Link>
+            {canOpen(role, 'content') && <Link to="/admin/content" className="text-brand underline">Website content</Link>}
+            {canOpen(role, 'stock') && <Link to="/admin/stock" className="text-brand underline">Store stock</Link>}
             <Link to="/" className="text-brand underline">View website</Link>
             <button onClick={signOut} className="rounded-md bg-brand px-4 py-2 font-semibold text-white">Sign out</button>
           </div>

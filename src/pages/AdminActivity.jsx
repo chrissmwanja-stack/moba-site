@@ -30,6 +30,7 @@ export default function AdminActivity() {
       const { role } = await getRole()
       if (!live) return
       if (role === 'editor') { navigate('/admin/content', { replace: true }); return }
+      if (role === 'approver') { navigate('/admin', { replace: true }); return } // the activity log is for the administrator only
       if (role !== 'admin') { await supabase.auth.signOut(); navigate('/admin/login', { replace: true }); return }
       setUser(session.user)
     }

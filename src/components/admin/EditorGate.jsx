@@ -14,6 +14,25 @@ const CHECK_MS = 60 * 1000       // and re-check with the database once a minute
 // kept by the database for this browser sign-in and stamped on every change in the activity log.
 // If the audit migration is not applied yet, this component simply shows the page as before.
 export default function EditorGate({ role, children }) {
+  // Approvers sign in with their own account, so there is no shared-login name and PIN to choose.
+  if (role === 'approver') return <ApproverBar>{children}</ApproverBar>
+  return <SharedLoginGate role={role}>{children}</SharedLoginGate>
+}
+
+function ApproverBar({ children }) {
+  const [name, setName] = useState('')
+  useEffect(() => { currentEditor().then(r => setName(r.person?.name || '')) }, [])
+  return <>
+    <div className="bg-brand-dark text-sm text-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2">
+        <span>Signed in as <strong>{name || 'approver'}</strong> (approver)</span>
+      </div>
+    </div>
+    {children}
+  </>
+}
+
+function SharedLoginGate({ role, children }) {
   const [phase, setPhase] = useState('checking') // checking | off | choose | setup | ready
   const [person, setPerson] = useState(null)
   const [people, setPeople] = useState([])

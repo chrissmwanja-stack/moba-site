@@ -51,6 +51,7 @@ export default function AdminContent() {
       const { role: r } = await api.getRole()
       if (!live) return
       if (!r) { await supabase.auth.signOut(); navigate('/admin/login', { replace: true }); return }
+      if (r === 'approver') { navigate('/admin', { replace: true }); return } // approvers work in the dashboard only
       setRole(r); setUser(session.user)
     }
     check()

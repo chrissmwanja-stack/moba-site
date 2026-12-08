@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 import { getRole } from '../lib/contentAdmin.js'
+import { homeFor } from '../lib/roles.js'
 
 const field = 'w-full border border-ink/30 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
 
@@ -31,10 +32,10 @@ export default function AdminLogin() {
     const { role, error: roleError } = await getRole()
     if (roleError || !role) {
       await supabase.auth.signOut()
-      setError(roleError ? 'Could not verify admin access. Apply the MOBA admin migration first.' : 'This account is not approved as a MOBA administrator or editor.')
+      setError(roleError ? 'Could not verify admin access. Apply the MOBA admin migration first.' : 'This account is not approved for MOBA admin access.')
       setBusy(false); return
     }
-    navigate(role === 'editor' ? '/admin/content' : '/admin', { replace: true })
+    navigate(homeFor(role), { replace: true })
   }
 
   return <>
