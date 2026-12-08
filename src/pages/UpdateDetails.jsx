@@ -92,7 +92,7 @@ export default function UpdateDetails() {
         "Full name": v.name,
         Email: v.email,
         "Phone / WhatsApp": v.phone || "-",
-        "Cohort (year class started S1)": v.cohort || "-",
+        "Cohort (year started S1, or P1 if Mwiri Primary only)": v.cohort || "-",
         "Year left Mwiri": v.left || "-",
         "Country and city": v.location || "-",
         "Profession or business": v.work || "-",
@@ -138,7 +138,7 @@ export default function UpdateDetails() {
         </section>
         <div className="mx-auto max-w-3xl space-y-6 px-4 py-12">
           <ol className="list-decimal space-y-2 pl-6 text-brand-dark/90">
-            <li>Create your account with your name, cohort, house and email.</li>
+            <li>Create your account with your name, school (Mwiri College, Mwiri Primary School or both), cohort and email. College members also choose a house.</li>
             <li>Confirm your email using the link we send you.</li>
             <li>Come back here and send the rest of your details, using the same email.</li>
           </ol>
@@ -197,10 +197,10 @@ export default function UpdateDetails() {
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field label="Your cohort (year your class started S1)" hint="Your cohort is the class you finished with. If your class started S1 in 2001 and finished S6 in 2006, your cohort is 2001, even if you joined later, for example in S5.">
+          <Field label="Your cohort (year your class started S1)" hint="Your cohort is the class you finished with. If your class started S1 in 2001 and finished S6 in 2006, your cohort is 2001, even if you joined later, for example in S5. If you went to Mwiri Primary School only, enter the year you started P1.">
             <input name="cohort" inputMode="numeric" maxLength={4} defaultValue={prefillCohort} placeholder="e.g. 2001" className={field} />
           </Field>
-          <Field label="Year you left Mwiri (finished S6)">
+          <Field label="Year you left Mwiri (finished S6, or P7 if Mwiri Primary only)">
             <input name="left" inputMode="numeric" maxLength={4} placeholder="e.g. 2003" className={field} />
           </Field>
         </div>

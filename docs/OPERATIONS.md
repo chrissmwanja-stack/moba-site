@@ -136,6 +136,15 @@ A public anon/publishable key is expected in the browser. A service-role/secret 
 
 The committed browser and security suites are read-only with respect to application data. They navigate public pages and use a browser-local cart; they do not submit Contact, membership, funeral-cover, donation or order forms. Any future authenticated or write-path test must use an isolated test project and synthetic data, never the production association database.
 
+## Mwiri Primary School (MPS) members
+
+Run `supabase/migrations/202612080001_mps_members.sql` once in the Supabase SQL Editor. Sign-up then asks which Mwiri school the person attended: Mwiri College (BCM), Mwiri Primary School (MPS) only, or both.
+
+- BCM and "both" members work as before: cohort is the year they started S1, they choose a house, and approval issues `MWI-<cohort>-<house code>-<sequence>`.
+- MPS-only members have no house. Their cohort is the year they started P1, and approval issues `MPS-<year>-<sequence>` (for example `MPS-2003-014`).
+- If someone picked the wrong school, open them in Admin, Member register and change **School** before approving. After a number is issued the school is locked: use the number correction instead.
+- On the Membership payments list an MPS-only member's cohort appears as `MPS 2003`, so it is never read as an S1 year.
+
 ## Recording life members and subscriptions
 
 Run `supabase/migrations/202611300002_life_members.sql` once in the Supabase SQL Editor. After that, open a member in Admin, Member register and either set **Subscribed until** or tick **Life member**. A life member counts as subscribed with no date, and their member page and card show "Life member". The public Life Members Roll on the Membership page is managed separately under Website content, Life members.

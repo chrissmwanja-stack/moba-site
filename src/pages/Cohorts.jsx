@@ -165,7 +165,7 @@ export default function Cohorts() {
         <p className="mt-2 text-ink/70 max-w-2xl">
           A cohort is a class: the Old Boys who finished S6 together. It is named by the year the class started S1,
           so the 2001 cohort started in 2001 and finished in 2006. If you joined later, for example in S5, you still
-          belong to the class you finished with. A gold dot means we know of a group for that cohort.
+          belong to the class you finished with. Went to Mwiri Primary School only? Your cohort is the year you started P1, and you are just as much a Mwirian. A gold dot means we know of a group for that cohort.
         </p>
 
         <div role="group" aria-label="Search by" className="mt-5 inline-flex rounded-md border border-brand/25 bg-white p-0.5">

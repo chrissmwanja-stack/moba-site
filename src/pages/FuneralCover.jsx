@@ -235,8 +235,8 @@ export default function FuneralCover() {
               <input type="email" autoComplete="email" className={field} value={form.email} onChange={set('email')} />
             </Field>
           </div>
-          <Field label="Cohort" hint="The year your class started S1, for example 2001.">
-            <input inputMode="numeric" maxLength={4} className={field} value={form.cohort} onChange={set('cohort')} />
+          <Field label="Cohort" hint="The year your class started S1, for example 2001. Went to Mwiri Primary School only? Write MPS and the year you started P1, for example MPS 2003.">
+            <input maxLength={10} className={field} value={form.cohort} onChange={set('cohort')} />
           </Field>
         </fieldset>
 
