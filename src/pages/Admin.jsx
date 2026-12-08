@@ -6,6 +6,7 @@ import { TABS, toCsv, when } from '../lib/adminTables.js'
 import { houses } from '../data/content.js'
 import { SCHOOLS } from '../lib/members.js'
 import { getRole } from '../lib/contentAdmin.js'
+import { MEMBERSHIP_FILTERS, membershipKind, printMemberList } from '../lib/memberList.js'
 import EditorGate from '../components/admin/EditorGate.jsx'
 import { stopEditing } from '../lib/editors.js'
 import MemberEditForm from '../components/admin/MemberEditForm.jsx'
@@ -31,6 +32,8 @@ export default function Admin() {
   const [counts, setCounts] = useState({}) // new (unread) per tab
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
+  const [kind, setKind] = useState('all') // register only: all | life | standard | lapsed
+  const [withContact, setWithContact] = useState(false)
   const [state, setState] = useState('loading') // loading | ready | error
   const [notice, setNotice] = useState('')
   const tab = TABS.find(t => t.id === tabId)
@@ -94,8 +97,14 @@ export default function Admin() {
     const q = query.trim().toLowerCase()
     return current.filter(r =>
       (filter === 'all' || r.status === filter) &&
+      (tab.id !== 'register' || kind === 'all' || membershipKind(r) === kind) &&
       (!q || JSON.stringify(r).toLowerCase().includes(q)))
-  }, [current, filter, query])
+  }, [current, filter, query, kind, tab.id])
+  const kindCounts = useMemo(() => {
+    const n = { life: 0, standard: 0, lapsed: 0 }
+    if (tabId === 'register') for (const r of current) { const k = membershipKind(r); if (k) n[k] += 1 }
+    return n
+  }, [current, tabId])
 
   async function patch(row, changes) {
     if (NOTE_SOURCES[tab.id] && 'admin_notes' in changes) {
@@ -213,6 +222,10 @@ export default function Admin() {
     URL.revokeObjectURL(a.href)
   }
 
+  function printList() {
+    if (!printMemberList({ kind, rows: shown, withContact })) setNotice('Your browser blocked the print window. Allow pop-ups for this site and try again.')
+  }
+
   async function signOut() { await stopEditing(); await supabase.auth.signOut(); navigate('/admin/login', { replace: true }) }
 
   if (!user) return <><PageHeader variant="functional" title="MOBA Administration" /><p className="max-w-4xl mx-auto px-4 py-12">Checking administrator access…</p></>
@@ -244,7 +257,7 @@ export default function Admin() {
           <div role="tablist" aria-label="Submissions" className="flex max-w-full flex-wrap gap-2">
             {TABS.map(t => (
               <button key={t.id} role="tab" aria-selected={t.id === tabId}
-                onClick={() => { setTabId(t.id); setFilter('all'); setQuery('') }}
+                onClick={() => { setTabId(t.id); setFilter('all'); setQuery(''); setKind('all') }}
                 className={`rounded-md border-2 px-4 py-2 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${t.id === tabId ? 'border-brand bg-brand text-white' : 'border-brand/30 bg-white text-brand hover:border-brand'}`}>
                 {t.label}
                 {counts[t.id] > 0 && <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-brand-dark">{counts[t.id]} new</span>}
@@ -268,9 +281,25 @@ export default function Admin() {
             <option value="all">All statuses</option>
             {tab.statuses.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
+          {tab.id === 'register' && (
+            <select aria-label="Filter by membership" value={kind} onChange={e => setKind(e.target.value)}
+              className="rounded-md border border-ink/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+              {MEMBERSHIP_FILTERS.map(f => <option key={f.id} value={f.id}>{f.id === 'all' ? f.label : `${f.label} (${kindCounts[f.id]})`}</option>)}
+            </select>
+          )}
           <button onClick={() => load(tab)} className="rounded-md border-2 border-brand px-4 py-2 font-semibold text-brand hover:bg-brand hover:text-white">Refresh</button>
           <button onClick={download} disabled={!shown.length} className="rounded-md border-2 border-brand px-4 py-2 font-semibold text-brand hover:bg-brand hover:text-white disabled:opacity-50">Download CSV</button>
+          {tab.id === 'register' && (
+            <>
+              <button onClick={printList} disabled={!shown.length} className="rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark disabled:opacity-50">Print list</button>
+              <label className="flex items-center gap-2 text-sm text-ink/80">
+                <input type="checkbox" checked={withContact} onChange={e => setWithContact(e.target.checked)} className="h-4 w-4 accent-brand" />
+                Include phone and email
+              </label>
+            </>
+          )}
         </div>
+        {tab.id === 'register' && kind !== 'all' && <p className="mt-3 text-sm text-ink/70">Showing active members only. Print list prints exactly what is shown below, so the search box and status filter also apply.</p>}
         </div>
 
         {notice && <p role="alert" className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-red-800">{notice}</p>}
