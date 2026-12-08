@@ -261,14 +261,6 @@ export const photos = [
     sourceUrl: 'https://www.newvision.co.ug/category/education/busoga-college-mwiri-celebrates-114-years-com-NV_221954_082026',
   },
   {
-    id: 2,
-    src: 'https://mwiri.sc.ug/wp-content/uploads/Sports-equipment-handover2-1.jpg',
-    category: 'Projects & campus', caption: 'MOBA alumni sports equipment handover at Busoga College Mwiri',
-    year: 2025,
-    source: 'Busoga College Mwiri',
-    sourceUrl: 'https://mwiri.sc.ug/busoga-college-mwiri-leadership-from-alumni-to-future-leaders-inspiration/',
-  },
-  {
     id: 3,
     src: '/gallery/dedication-2025.webp',
     category: 'Projects & campus', caption: 'Old Boys and clergy at the dedication of the new gate — Photo: New Vision',
