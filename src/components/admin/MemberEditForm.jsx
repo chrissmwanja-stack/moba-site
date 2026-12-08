@@ -10,6 +10,7 @@ export default function MemberEditForm({ row, onSave, onCancel, onCorrectNumber 
   const [saving, setSaving] = useState(false)
   const [problems, setProblems] = useState([])
   const locked = Boolean(row.moba_number)
+  const mps = row.school === 'mps'
   const set = (field, value) => setForm(f => ({ ...f, [field]: value }))
   const toggleHelp = v => setForm(f => ({ ...f, help_with: f.help_with.includes(v) ? f.help_with.filter(x => x !== v) : [...f.help_with, v] }))
 
@@ -39,16 +40,16 @@ export default function MemberEditForm({ row, onSave, onCancel, onCorrectNumber 
           <input type="email" maxLength={254} value={form.email} onChange={e => set('email', e.target.value)} className={input} />
           <span className="text-xs font-normal text-ink/65">Fixes the email shown in the register. It does not change the address the member signs in with.</span>
         </label>
-        <label className="block text-sm font-medium">Cohort year
+        <label className="block text-sm font-medium">{mps ? 'Cohort year (started P1)' : 'Cohort year'}
           <input inputMode="numeric" maxLength={4} value={form.cohort} onChange={e => set('cohort', e.target.value)} disabled={locked} className={input} />
         </label>
-        <label className="block text-sm font-medium">House
+        {!mps && <label className="block text-sm font-medium">House
           <select value={form.house} onChange={e => set('house', e.target.value)} disabled={locked} className={input}>
             <option value="">Not set</option>
             {houses.map(h => <option key={h}>{h}</option>)}
           </select>
-        </label>
-        {locked && <p className="rounded-md bg-gold/15 p-3 text-sm text-ink/80 sm:col-span-2">Cohort and house are locked because this member has a permanent MOBA number ({row.moba_number}). Use the secretary’s verified number-correction process if they are wrong.</p>}
+        </label>}
+        {locked && <p className="rounded-md bg-gold/15 p-3 text-sm text-ink/80 sm:col-span-2">{mps ? 'The cohort year is' : 'Cohort and house are'} locked because this member has a permanent MOBA number ({row.moba_number}). Use the secretary’s verified number-correction process if they are wrong.</p>}
         <label className="block text-sm font-medium">Year left
           <input inputMode="numeric" maxLength={4} value={form.year_left} onChange={e => set('year_left', e.target.value)} className={input} />
         </label>
@@ -91,6 +92,7 @@ function NumberCorrection({ row, onCorrect, onDone }) {
   const [form, setForm] = useState(() => numberCorrectionDefaults(row))
   const [saving, setSaving] = useState(false)
   const [problems, setProblems] = useState([])
+  const mps = row.school === 'mps'
   const set = (field, value) => setForm(f => ({ ...f, [field]: value }))
 
   async function submit(e) {
@@ -98,7 +100,7 @@ function NumberCorrection({ row, onCorrect, onDone }) {
     const found = numberCorrectionProblems(form, row)
     setProblems(found)
     if (found.length) return
-    if (!window.confirm(`Change ${row.name} to cohort ${form.cohort.trim()}, ${form.house} House?\n\nTheir current number ${row.moba_number} will be retired and a NEW MOBA number issued. Tell the member their new number. This is recorded in the activity log.`)) return
+    if (!window.confirm(`Change ${row.name} to cohort ${form.cohort.trim()}${mps ? '' : `, ${form.house} House`}?\n\nTheir current number ${row.moba_number} will be retired and a NEW MOBA number issued. Tell the member their new number. This is recorded in the activity log.`)) return
     setSaving(true)
     const ok = await onCorrect(form)
     setSaving(false)
@@ -115,12 +117,12 @@ function NumberCorrection({ row, onCorrect, onDone }) {
         <label className="block text-sm font-medium">Correct cohort year
           <input inputMode="numeric" maxLength={4} value={form.cohort} onChange={e => set('cohort', e.target.value)} className={input} />
         </label>
-        <label className="block text-sm font-medium">Correct house
+        {!mps && <label className="block text-sm font-medium">Correct house
           <select value={form.house} onChange={e => set('house', e.target.value)} className={input}>
             <option value="">Choose a house</option>
             {houses.map(h => <option key={h}>{h}</option>)}
           </select>
-        </label>
+        </label>}
         <label className="block text-sm font-medium sm:col-span-2">Reason (kept in the history)
           <input maxLength={500} value={form.reason} onChange={e => set('reason', e.target.value)} placeholder="e.g. Member confirmed he joined in 1995" className={input} />
         </label>

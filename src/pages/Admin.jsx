@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import { supabase } from '../lib/supabase.js'
 import { TABS, toCsv, when } from '../lib/adminTables.js'
 import { houses } from '../data/content.js'
+import { SCHOOLS } from '../lib/members.js'
 import { getRole } from '../lib/contentAdmin.js'
 import EditorGate from '../components/admin/EditorGate.jsx'
 import { stopEditing } from '../lib/editors.js'
@@ -102,6 +103,14 @@ export default function Admin() {
       const { error } = await supabase.rpc(rpc, { [arg]: row.id, p_admin_notes: changes.admin_notes })
       if (error) { setNotice(`Could not save private note: ${error.message}`); return false }
       setRows(r => ({ ...r, [tabId]: r[tabId].map(x => (x.id === row.id ? { ...x, ...changes } : x)) }))
+      setNotice('')
+      return true
+    }
+    if (tab.id === 'register' && 'school' in changes) {
+      const { data, error } = await supabase.rpc('moba_admin_set_member_school', { p_member_id: row.id, p_school: changes.school })
+      if (error) { setNotice(`Could not update school: ${error.message}`); return false }
+      const updated = Array.isArray(data) ? data[0] : data
+      setRows(r => ({ ...r, [tabId]: r[tabId].map(x => (x.id === row.id ? { ...x, ...updated } : x)) }))
       setNotice('')
       return true
     }
@@ -376,7 +385,7 @@ function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber, onR
             : <button onClick={() => setEditing(true)} className="rounded-md border-2 border-brand px-4 py-2 text-sm font-semibold text-brand hover:bg-brand hover:text-white">Edit member details</button>)}
           {tab.edit && (
             <div className="grid gap-3 sm:grid-cols-3">
-              {tab.edit.filter(([key]) => !(tab.id === 'register' && row.moba_number && ['cohort', 'house'].includes(key))).map(([key, label, kind]) => (
+              {tab.edit.filter(([key]) => !(tab.id === 'register' && ((row.moba_number && ['school', 'cohort', 'house'].includes(key)) || (row.school === 'mps' && key === 'house')))).map(([key, label, kind]) => (
                 <label key={key} className="block text-sm font-medium">
                   {label}
                   {kind === 'checkbox' ? (
@@ -384,6 +393,11 @@ function Card({ row, tab, onPatch, onDelete, onSaveDetails, onCorrectNumber, onR
                       <input type="checkbox" checked={Boolean(row[key])} onChange={e => onPatch(row, { [key]: e.target.checked })} className="h-4 w-4 accent-brand" />
                       Yes, a life member
                     </span>
+                  ) : kind === 'school' ? (
+                    <select value={row[key] || 'bcm'} onChange={e => onPatch(row, { [key]: e.target.value })}
+                      className="mt-1 w-full rounded-md border border-ink/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">
+                      {SCHOOLS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+                    </select>
                   ) : kind === 'house' ? (
                     <select value={row[key] || ''} onChange={e => onPatch(row, { [key]: e.target.value || null })}
                       className="mt-1 w-full rounded-md border border-ink/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand">

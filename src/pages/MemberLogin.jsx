@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
 import { houses } from '../data/content.js'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
-import { friendlyAuthError } from '../lib/members.js'
+import { SCHOOLS, friendlyAuthError, isMpsOnly } from '../lib/members.js'
 import { orNull, toYear } from '../lib/db.js'
 
 const field = 'w-full border border-ink/30 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
@@ -25,6 +25,8 @@ export default function MemberLogin() {
   // Links such as /member/login?mode=signup&cohort=2001 open the create-account form, with the cohort filled in.
   const [mode, setMode] = useState(params.get('mode') === 'signup' ? 'signup' : 'signin') // signin | signup | forgot
   const prefillCohort = (params.get('cohort') || '').replace(/\D/g, '').slice(0, 4)
+  // Links such as /member/login?mode=signup&school=mps open the form already set to Mwiri Primary School.
+  const [school, setSchool] = useState(SCHOOLS.some(s => s.id === params.get('school')) ? params.get('school') : 'bcm')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -64,10 +66,12 @@ export default function MemberLogin() {
     // signup
     if (password.length < MIN_PASSWORD) { setBusy(false); return setError(`Use a password of at least ${MIN_PASSWORD} characters.`) }
     if (password !== String(f.get('confirm'))) { setBusy(false); return setError('The two passwords do not match.') }
+    const mpsOnly = isMpsOnly(school)
     const cohort = toYear(f.get('cohort'))
-    if (!cohort) { setBusy(false); return setError('Enter your cohort as a 4-digit year, for example 2001.') }
-    const house = String(f.get('house') || '').trim()
-    if (!houses.includes(house)) { setBusy(false); return setError('Choose your house from the list.') }
+    if (!cohort) { setBusy(false); return setError(mpsOnly ? 'Enter the year you started P1 as 4 digits, for example 2003.' : 'Enter your cohort as a 4-digit year, for example 2001.') }
+    // Mwiri Primary School has no college houses, so an MPS-only member is not asked for one.
+    const house = mpsOnly ? '' : String(f.get('house') || '').trim()
+    if (!mpsOnly && !houses.includes(house)) { setBusy(false); return setError('Choose your house from the list.') }
     const { data, error: err } = await supabase.auth.signUp({
       email,
       password,
@@ -78,6 +82,7 @@ export default function MemberLogin() {
           phone: orNull(f.get('phone')),
           cohort: String(cohort),
           house,
+          school,
         },
       },
     })
@@ -110,15 +115,26 @@ export default function MemberLogin() {
           {mode === 'signup' && <>
             <Field label="Full name"><input name="name" required minLength={2} maxLength={120} autoComplete="name" className={field} /></Field>
             <Field label="Phone (optional)"><input name="phone" type="tel" maxLength={30} autoComplete="tel" className={field} /></Field>
-            <Field label="Your cohort (year your class started S1)" hint="If your class started S1 in 2001 and finished S6 in 2006, your cohort is 2001.">
-              <input name="cohort" required inputMode="numeric" maxLength={4} placeholder="e.g. 2001" defaultValue={prefillCohort} className={field} />
-            </Field>
-            <Field label="Your house" hint="Required. It is part of your MOBA number. If you were in more than one house, choose your first.">
-              <select name="house" required defaultValue="" className={field}>
-                <option value="" disabled>Choose your house</option>
-                {houses.map(h => <option key={h}>{h}</option>)}
+            <Field label="Which Mwiri school did you attend?" hint="MOBA is for every Mwirian, whether you went to the primary school, the college, or both.">
+              <select name="school" required value={school} onChange={e => setSchool(e.target.value)} className={field}>
+                {SCHOOLS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
               </select>
             </Field>
+            {isMpsOnly(school) ? (
+              <Field label="Your cohort (year you started P1)" hint="If you started P1 at Mwiri Primary School in 2003, your cohort is 2003. Your MOBA number will start with MPS.">
+                <input name="cohort" required inputMode="numeric" maxLength={4} placeholder="e.g. 2003" defaultValue={prefillCohort} className={field} />
+              </Field>
+            ) : (<>
+              <Field label="Your cohort (year your class started S1)" hint="If your class started S1 in 2001 and finished S6 in 2006, your cohort is 2001.">
+                <input name="cohort" required inputMode="numeric" maxLength={4} placeholder="e.g. 2001" defaultValue={prefillCohort} className={field} />
+              </Field>
+              <Field label="Your house" hint="Required. It is part of your MOBA number. If you were in more than one house, choose your first.">
+                <select name="house" required defaultValue="" className={field}>
+                  <option value="" disabled>Choose your house</option>
+                  {houses.map(h => <option key={h}>{h}</option>)}
+                </select>
+              </Field>
+            </>)}
           </>}
 
           <Field label="Email"><input name="email" required type="email" autoComplete={mode === 'signup' ? 'email' : 'username'} className={field} /></Field>

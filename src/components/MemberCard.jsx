@@ -1,4 +1,4 @@
-import { isSubscribed, longDate, showNumber } from '../lib/members.js'
+import { isMpsOnly, isSubscribed, longDate, showNumber } from '../lib/members.js'
 
 // The digital membership card. Pass a register row (from public.members), or `sample` for a
 // labelled example on public pages.
@@ -7,7 +7,8 @@ export default function MemberCard({ member, sample = false }) {
     ? { name: '[Member Name]', cohort: 1995, house: 'Hannington', moba_number: 'MWI-1995-HAN-023', paid_until: '2999-01-01' }
     : member
   const subscribed = isSubscribed(m)
-  const line = [m.cohort && `Class Cohort Year ${m.cohort}`, m.house, m.life_member ? 'Life Member' : subscribed ? 'Subscribed Member' : 'Member'].filter(Boolean).join(' · ')
+  const mps = isMpsOnly(m.school)
+  const line = [m.cohort && (mps ? `Mwiri Primary School · Cohort Year ${m.cohort}` : `Class Cohort Year ${m.cohort}`), m.house, m.life_member ? 'Life Member' : subscribed ? 'Subscribed Member' : 'Member'].filter(Boolean).join(' · ')
 
   return (
     <div

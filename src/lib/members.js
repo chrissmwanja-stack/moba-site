@@ -1,7 +1,9 @@
 import { supabase } from './supabase.js'
 
-// Member numbers are stored as MWI-1995-HAN-023 and shown as MWI · 1995 · HAN · 023.
-export const showNumber = n => (n ? n.replace(/-/g, ' · ') : '')
+export { SCHOOLS, isMpsOnly, schoolLabel } from './schools.js'
+
+// Member numbers are stored as MWI-1995-HAN-023 (or MPS-2003-014) and shown as MWI · 1995 · HAN · 023.
+export { showNumber } from './schools.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 // Life members never need a subscription, so they always count as subscribed.

@@ -90,6 +90,7 @@ export default function Member() {
                 ['Full name', member.name],
                 ['Email', member.email || user?.email],
                 ['Phone', member.phone],
+                ['School', member.school === 'mps' ? 'Mwiri Primary School' : member.school === 'both' ? 'Mwiri Primary School and Mwiri College' : null],
                 ['Cohort', member.cohort],
                 ['House', member.house ? `${member.house} House` : null],
                 ['MOBA number', member.moba_number],
@@ -110,7 +111,7 @@ export default function Member() {
           <div className="rounded-lg bg-white shadow border-l-4 border-gold p-6">
             <h2 className="font-semibold text-lg text-brand">Awaiting verification</h2>
             <p className="mt-2 text-ink/80">Thank you for registering. The secretary checks each new member against the register. Once approved, your permanent MOBA number and digital card appear here. This normally takes a few days.</p>
-            <p className="mt-3 text-sm text-ink/70">Registered as cohort {member.cohort ?? '?'}{member.house ? `, ${member.house} House` : ''}. Something wrong? <Link to="/update-details" className="underline text-brand">Send us the correct details</Link>.</p>
+            <p className="mt-3 text-sm text-ink/70">Registered as {member.school === 'mps' ? 'Mwiri Primary School, ' : ''}cohort {member.cohort ?? '?'}{member.house ? `, ${member.house} House` : ''}. Something wrong? <Link to="/update-details" className="underline text-brand">Send us the correct details</Link>.</p>
           </div>
         )}
 

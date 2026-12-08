@@ -60,3 +60,16 @@ test('number correction RPC arguments', () => {
   assert.deepEqual(numberCorrectionArgs('m1', { cohort: ' 1995 ', house: 'Willis', reason: ' Member confirmed 1995 ' }),
     { p_member_id: 'm1', p_cohort: 1995, p_house: 'Willis', p_reason: 'Member confirmed 1995' })
 })
+
+test('an MPS-only member is corrected by cohort year alone, with no house', () => {
+  const mps = { ...row, school: 'mps', cohort: 2003, house: null, moba_number: 'MPS-2003-014' }
+  const same = numberCorrectionDefaults(mps)
+  assert.equal(numberCorrectionProblems({ ...same, reason: 'Member confirmed 2001' }, mps).length, 1) // nothing changed
+  assert.deepEqual(numberCorrectionProblems({ ...same, cohort: '2001', reason: 'Member confirmed 2001' }, mps), [])
+  assert.equal(numberCorrectionArgs('m1', { cohort: '2001', house: '', reason: 'Member confirmed 2001' }).p_house, null)
+})
+
+test('a BCM member still has to choose a house when correcting a number', () => {
+  const bcm = { ...row, school: 'bcm', cohort: 2001, house: 'Willis', moba_number: 'MWI-2001-WIL-002' }
+  assert.equal(numberCorrectionProblems({ cohort: '1995', house: '', reason: 'Member confirmed 1995' }, bcm).length, 1)
+})
