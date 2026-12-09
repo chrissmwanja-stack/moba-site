@@ -95,7 +95,7 @@ export default function AdminStock() {
   if (!role) return <><PageHeader variant="functional" title="Store stock" /><p className="mx-auto max-w-4xl px-4 py-12">Checking access…</p></>
 
   return (
-    <EditorGate role={role}>
+    <EditorGate role={role} fullOnly>
       <PageHeader variant="functional" title="Store stock" subtitle="How many of each item you have in hand." />
       <section className="mx-auto max-w-4xl px-4 py-8 md:py-10">
         <div className="rounded-xl border border-brand/10 bg-white p-5 shadow-sm">

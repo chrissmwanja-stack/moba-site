@@ -253,7 +253,7 @@ export default function AdminContent() {
   const canDelete = row => role === 'admin' || !row.live
 
   return (
-    <EditorGate role={role}>
+    <EditorGate role={role} fullOnly>
       <PageHeader variant="functional" title="Website content" subtitle={`Signed in as ${user.email} (${role})`} />
       <section className="max-w-6xl mx-auto px-4 py-8 md:py-10">
         <div className="rounded-xl border border-brand/10 bg-white p-4 shadow-sm">

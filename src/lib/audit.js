@@ -27,14 +27,14 @@ const ACTIONS = {
   'DISCARD DRAFT': 'Discarded a draft', REORDER: 'Changed the order',
   'SIGN IN': 'Started editing', 'SIGN OUT': 'Stopped editing', 'WRONG PIN': 'Wrong PIN entered',
   'PIN CHANGED': 'Changed their own PIN', 'PIN RESET': 'Reset a PIN',
-  'EDITOR ADDED': 'Added an editor', 'EDITOR ENABLED': 'Re-enabled an editor', 'EDITOR DISABLED': 'Disabled an editor',
+  'EDITOR ADDED': 'Added an editor', 'EDITOR ENABLED': 'Re-enabled an editor', 'EDITOR DISABLED': 'Disabled an editor', 'EDITOR ACCESS': 'Changed what a person can do',
 }
 export const actionLabel = action => ACTIONS[action] || action
 
 // Colour hint for the action chip.
 export function actionTone(action) {
   if (action === 'DELETE' || action === 'WRONG PIN' || action === 'EDITOR DISABLED') return 'danger'
-  if (action === 'PUBLISH' || action === 'UNPUBLISH' || action === 'PIN RESET' || action === 'EDITOR ADDED') return 'notice'
+  if (action === 'PUBLISH' || action === 'UNPUBLISH' || action === 'PIN RESET' || action === 'EDITOR ADDED' || action === 'EDITOR ACCESS') return 'notice'
   return 'plain'
 }
 

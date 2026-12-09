@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import PageHeader from '../PageHeader.jsx'
 import PasswordInput from '../PasswordInput.jsx'
 import { addEditor, changeMyPin, currentEditor, editorChoices, startEditing, stopEditing } from '../../lib/editors.js'
@@ -13,10 +13,12 @@ const CHECK_MS = 60 * 1000       // and re-check with the database once a minute
 // Everyone shares one admin login, so after signing in each person says who they are. The choice is
 // kept by the database for this browser sign-in and stamped on every change in the activity log.
 // If the audit migration is not applied yet, this component simply shows the page as before.
-export default function EditorGate({ role, children }) {
+// `fullOnly` pages (website content, store stock, the activity log) send a dashboard-only person back to the dashboard.
+// `onLevel` tells the page who is working ('full', 'dashboard' or null) so it can hide links they cannot use.
+export default function EditorGate({ role, fullOnly = false, onLevel, children }) {
   // Approvers sign in with their own account, so there is no shared-login name and PIN to choose.
   if (role === 'approver') return <ApproverBar>{children}</ApproverBar>
-  return <SharedLoginGate role={role}>{children}</SharedLoginGate>
+  return <SharedLoginGate role={role} fullOnly={fullOnly} onLevel={onLevel}>{children}</SharedLoginGate>
 }
 
 function ApproverBar({ children }) {
@@ -32,7 +34,7 @@ function ApproverBar({ children }) {
   </>
 }
 
-function SharedLoginGate({ role, children }) {
+function SharedLoginGate({ role, fullOnly, onLevel, children }) {
   const [phase, setPhase] = useState('checking') // checking | off | choose | setup | ready
   const [person, setPerson] = useState(null)
   const [people, setPeople] = useState([])
@@ -52,6 +54,8 @@ function SharedLoginGate({ role, children }) {
   }, [role])
 
   useEffect(() => { refresh() }, [refresh])
+  const level = phase === 'ready' ? person?.level || 'full' : null
+  useEffect(() => { onLevel?.(level) }, [level, onLevel])
 
   // While editing: end the session after a quiet spell, and notice if the database ended it.
   useEffect(() => {
@@ -73,6 +77,7 @@ function SharedLoginGate({ role, children }) {
   if (phase === 'choose') return <Choose people={people} onDone={refresh} />
   if (phase === 'setup' && !skipped) return <Setup onDone={refresh} onSkip={() => setSkipped(true)} />
   if (phase !== 'ready') return children
+  if (fullOnly && level === 'dashboard') return <Navigate to="/admin" replace />
   return <>
     <EditingBar person={person} role={role} onSwitch={switchPerson} />
     {children}
@@ -165,10 +170,10 @@ function EditingBar({ person, role, onSwitch }) {
   const [open, setOpen] = useState(false)
   return <div className="bg-brand-dark text-sm text-white">
     <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2">
-      <span>Editing as <strong>{person.name}</strong></span>
+      <span>Editing as <strong>{person.name}</strong>{person.level === 'dashboard' && ' (dashboard access)'}</span>
       <button onClick={onSwitch} className="underline hover:text-gold">Not you? Switch</button>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="underline hover:text-gold">Change my PIN</button>
-      {role === 'admin' && <Link to="/admin/activity" className="underline hover:text-gold sm:ml-auto">Activity log</Link>}
+      {role === 'admin' && person.level !== 'dashboard' && <Link to="/admin/activity" className="underline hover:text-gold sm:ml-auto">Activity log</Link>}
     </div>
     {open && <ChangePin onClose={() => setOpen(false)} />}
   </div>

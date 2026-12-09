@@ -3,6 +3,7 @@
 // (see supabase/migrations/202610310001_editor_audit_trail.sql). Nothing here is trusted by the database:
 // it checks the PIN and the sign-in itself.
 import { supabase } from './supabase.js'
+import { normalizeLevel } from './staffLevels.js'
 
 // True when the audit migration has not been applied yet. The site then works as before.
 const notInstalled = e => /does not exist|schema cache|could not find the function|PGRST202|42883/i.test(`${e?.code || ''} ${e?.message || ''}`)
@@ -13,12 +14,15 @@ async function call(name, args) {
   return data && typeof data === 'object' && !Array.isArray(data) ? data : { ok: true }
 }
 
-// { installed, person: { id, name } | null }
+// { installed, person: { id, name, level } | null }. `level` is 'full' or 'dashboard'; without the access-levels
+// migration nobody has one, which means full access, as before.
 export async function currentEditor() {
   const { data, error } = await supabase.rpc('moba_current_editor')
   if (error) return { installed: !notInstalled(error), person: null, error }
   const row = Array.isArray(data) ? data[0] : data
-  return { installed: true, person: row ? { id: row.person_id, name: row.person_name } : null }
+  if (!row) return { installed: true, person: null }
+  const { data: level } = await supabase.rpc('moba_current_person_level')
+  return { installed: true, person: { id: row.person_id, name: row.person_name, level: normalizeLevel(level) } }
 }
 
 export async function editorChoices() {
@@ -34,9 +38,11 @@ export async function stopEditing() { try { await supabase.rpc('moba_stop_editin
 export async function listEditors() {
   const { data, error } = await supabase.rpc('moba_list_editors')
   if (error) return { editors: [], error }
-  return { editors: (data || []).map(r => ({ id: r.person_id, name: r.person_name, active: r.active, lockedUntil: r.locked_until })) }
+  return { editors: (data || []).map(r => ({ id: r.person_id, name: r.person_name, active: r.active, lockedUntil: r.locked_until, level: normalizeLevel(r.level) })) }
 }
 export const addEditor = (name, pin) => call('moba_add_editor', { p_name: name, p_pin: pin })
+export const addStaffPerson = (name, pin, level) => call('moba_add_staff_person', { p_name: name, p_pin: pin, p_level: level })
+export const setEditorLevel = (id, level) => call('moba_set_editor_level', { p_person: id, p_level: level })
 export const setEditorActive = (id, active) => call('moba_set_editor_active', { p_person: id, p_active: active })
 export const resetEditorPin = (id, pin) => call('moba_reset_editor_pin', { p_person: id, p_pin: pin })
 export const restoreVersion = logId => call('moba_restore_content_version', { p_log_id: logId })

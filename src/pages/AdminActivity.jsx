@@ -7,6 +7,7 @@ import { getRole } from '../lib/contentAdmin.js'
 import { when } from '../lib/adminTables.js'
 import { AREAS, actionLabel, actionTone, canRestore, contentDiff, pinProblem, tableLabel } from '../lib/audit.js'
 import * as editors from '../lib/editors.js'
+import { LEVELS, levelLabel } from '../lib/staffLevels.js'
 
 const PAGE = 50
 const input = 'rounded-md border border-ink/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
@@ -43,7 +44,7 @@ export default function AdminActivity() {
 
   if (!user) return <><PageHeader variant="functional" title="Activity log" /><p className="mx-auto max-w-4xl px-4 py-12">Checking administrator access…</p></>
 
-  return <EditorGate role="admin">
+  return <EditorGate role="admin" fullOnly>
     <PageHeader variant="functional" title="Activity log" subtitle="Who changed what on the site, and when." />
     <section className="mx-auto max-w-6xl px-4 py-8 md:py-10">
       <div className="rounded-xl border border-brand/10 bg-white p-4 shadow-sm">
@@ -189,6 +190,7 @@ function Editors() {
   const [message, setMessage] = useState({ ok: true, text: '' })
   const [name, setName] = useState('')
   const [pin, setPin] = useState('')
+  const [level, setLevel] = useState('dashboard') // new people start with the smaller set of powers
   const [resetFor, setResetFor] = useState(null) // { id, pin }
   const [busy, setBusy] = useState(false)
 
@@ -203,7 +205,7 @@ function Editors() {
     setBusy(true)
     const r = await promise
     setBusy(false)
-    setMessage({ ok: !!r.ok, text: r.ok ? success : (r.message || 'That did not work.') })
+    setMessage({ ok: !!r.ok, text: r.ok ? success : (r.notInstalled ? 'Access levels are not set up yet. Run supabase/migrations/202612090001_staff_access_levels.sql in the Supabase SQL Editor, then reload this page.' : (r.message || 'That did not work.')) })
     if (r.ok) load()
     return r
   }
@@ -212,7 +214,7 @@ function Editors() {
     e.preventDefault()
     const bad = pinProblem(pin)
     if (bad) return setMessage({ ok: false, text: bad })
-    const r = await run(editors.addEditor(name, pin), `${name.trim()} was added. Tell them to keep their PIN private.`)
+    const r = await run(editors.addStaffPerson(name, pin, level), `${name.trim()} was added with ${levelLabel(level).toLowerCase()}. Tell them to keep their PIN private.`)
     if (r.ok) { setName(''); setPin('') }
   }
 
@@ -225,7 +227,7 @@ function Editors() {
   }
 
   return <>
-    <p className="text-sm text-ink/70">Everyone shares the admin login. These are the people who can be chosen as “the editor”. Each has a private PIN, and their name is saved with every change they make.</p>
+    <p className="text-sm text-ink/70">Everyone shares the admin login. These are the people who can be chosen as “the editor”. Each has a private PIN, and their name is saved with every change they make. You decide what each person can do: <strong>Full access</strong> or <strong>Dashboard only</strong> (they can run the dashboard, such as activating members and handling orders, but cannot edit the website, store stock or this page).</p>
     {message.text && <p role={message.ok ? 'status' : 'alert'} className={`mt-4 rounded-md px-4 py-3 ${message.ok ? 'bg-green-50 text-green-900' : 'border border-red-300 bg-red-50 text-red-800'}`}>{message.text}</p>}
     {state === 'loading' && <p className="mt-4 text-ink/70">Loading…</p>}
 
@@ -234,9 +236,11 @@ function Editors() {
         <li key={p.id} className="py-3">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-semibold">{p.name}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${p.level === 'dashboard' ? 'bg-gold/30 text-brand-dark' : 'bg-brand/10 text-brand'}`}>{levelLabel(p.level)}</span>
             {!p.active && <span className="rounded-full bg-ink/10 px-2.5 py-0.5 text-xs font-bold">Disabled</span>}
             {p.lockedUntil && new Date(p.lockedUntil) > new Date() && <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-800">Locked after wrong PINs</span>}
             <span className="ml-auto flex gap-2">
+              <button disabled={busy} onClick={() => run(editors.setEditorLevel(p.id, p.level === 'full' ? 'dashboard' : 'full'), p.level === 'full' ? `${p.name} now has dashboard access only.` : `${p.name} now has full access.`)} className={small}>{p.level === 'full' ? 'Make dashboard only' : 'Give full access'}</button>
               <button disabled={busy} onClick={() => setResetFor(resetFor?.id === p.id ? null : { id: p.id, pin: '' })} className={small}>Reset PIN</button>
               <button disabled={busy} onClick={() => run(editors.setEditorActive(p.id, !p.active), p.active ? `${p.name} was disabled.` : `${p.name} was enabled.`)} className={small}>{p.active ? 'Disable' : 'Enable'}</button>
             </span>
@@ -253,10 +257,21 @@ function Editors() {
       ))}
     </ul>
 
-    <form onSubmit={add} className="mt-6 flex flex-wrap items-end gap-3 rounded-md bg-ink/[0.04] p-4">
-      <label className="text-sm font-medium">Name<input required minLength={2} maxLength={60} value={name} onChange={e => setName(e.target.value)} className={`${input} mt-1 block w-56`} /></label>
-      <label className="text-sm font-medium">PIN (6 to 12 digits)<input required type="password" inputMode="numeric" autoComplete="new-password" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} className={`${input} mt-1 block w-48`} /></label>
-      <button disabled={busy} className={primary}>Add editor</button>
+    <form onSubmit={add} className="mt-6 space-y-4 rounded-md bg-ink/[0.04] p-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="text-sm font-medium">Name<input required minLength={2} maxLength={60} value={name} onChange={e => setName(e.target.value)} className={`${input} mt-1 block w-56`} /></label>
+        <label className="text-sm font-medium">PIN (6 to 12 digits)<input required type="password" inputMode="numeric" autoComplete="new-password" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} className={`${input} mt-1 block w-48`} /></label>
+      </div>
+      <fieldset className="space-y-2">
+        <legend className="mb-1 text-sm font-medium">What can they do?</legend>
+        {LEVELS.map(l => (
+          <label key={l.id} className={`flex cursor-pointer items-start gap-3 rounded-md border-2 px-3 py-2.5 ${level === l.id ? 'border-brand bg-white' : 'border-ink/15 hover:border-brand/50'}`}>
+            <input type="radio" name="level" value={l.id} checked={level === l.id} onChange={() => setLevel(l.id)} className="mt-1 accent-brand" />
+            <span><span className="font-semibold">{l.label}</span><span className="block text-sm text-ink/70">{l.blurb}</span></span>
+          </label>
+        ))}
+      </fieldset>
+      <button disabled={busy} className={primary}>Add person</button>
     </form>
     <p className="mt-3 text-sm text-ink/65">A PIN reset is recorded under the name of the person who did it, so a reset followed by a sign-in as that person shows up in the log. Anyone can change their own PIN from the bar at the top of the admin pages.</p>
   </>
