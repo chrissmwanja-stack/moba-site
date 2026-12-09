@@ -81,6 +81,8 @@ export function buildReceiptEmail(receipt, { replyTo = ASSOCIATION.email, siteNa
   const v = receiptView(receipt)
   const hello = firstName(v.payer.name) ? `Hello ${firstName(v.payer.name)},` : 'Hello,'
   const intro = 'Thank you. This is your receipt for the payment MOBA has confirmed.'
+  // Only receipts tied to a member account can be opened online (guests have no account to sign in with).
+  const link = receipt.member_id && receipt.id ? `https://${ASSOCIATION.website}/receipt/${receipt.id}` : ''
   const paid = [
     v.method && `Paid by: ${v.method}`,
     v.paymentRef && `Payment reference: ${v.paymentRef}`,
@@ -100,6 +102,7 @@ export function buildReceiptEmail(receipt, { replyTo = ASSOCIATION.email, siteNa
     '',
     'Received with thanks.',
     'This receipt was issued electronically and is valid without a signature.',
+    link ? `You can also sign in to view or print it online: ${link}` : false,
     '',
     `Questions? Reply to this email or write to ${replyTo}.`,
     '',
@@ -122,6 +125,7 @@ export function buildReceiptEmail(receipt, { replyTo = ASSOCIATION.email, siteNa
     + `<table style="border-collapse:collapse">${meta('Paid by', v.method)}${meta('Payment reference', v.paymentRef)}</table>`
     + `<p style="margin:14px 0 0;font-style:italic">Received with thanks.</p></div></div>`
     + `<p style="margin:14px 0 0;color:#555;font-size:12px">This receipt was issued electronically and is valid without a signature.</p>`
+    + (link ? `<p style="margin:14px 0 0;color:#555;font-size:13px">You can also <a href="${esc(link)}">sign in to view or print this receipt online</a>.</p>` : '')
     + `<p style="margin:14px 0 0;color:#555">Questions? Reply to this email or write to ${esc(replyTo)}.</p>`
     + `<p style="margin:14px 0 0;color:#555">${esc(siteName)}<br>${esc(ASSOCIATION.address)}<br>${esc(ASSOCIATION.website)}</p></div>`
 

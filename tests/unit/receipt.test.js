@@ -76,3 +76,10 @@ test('a refused email is recorded as failed', async () => {
   assert.equal(status, 502)
   assert.equal(JSON.parse(find(calls, 'moba_finish').init.body).p_status, 'failed')
 })
+
+test('only receipts tied to a member account carry an online link', () => {
+  assert.ok(!buildReceiptEmail(receipt).text.includes('/receipt/'))
+  const linked = buildReceiptEmail({ ...receipt, member_id: 'm1' })
+  assert.ok(linked.text.includes(`https://www.mwirian.org/receipt/${id}`))
+  assert.ok(linked.html.includes(`href="https://www.mwirian.org/receipt/${id}"`))
+})
