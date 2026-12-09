@@ -5,10 +5,12 @@ import PasswordInput from '../components/PasswordInput.jsx'
 import { houses } from '../data/content.js'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 import { SCHOOLS, friendlyAuthError, isMpsOnly } from '../lib/members.js'
+import { isUnconfirmedError } from '../lib/authErrors.js'
 import { orNull, toYear } from '../lib/db.js'
 
 const field = 'w-full border border-ink/30 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand'
 const MIN_PASSWORD = 8
+const RESEND_WAIT_SECONDS = 60 // the email service allows about one confirmation email a minute
 
 function Field({ label, hint, children }) {
   return (
@@ -30,13 +32,34 @@ export default function MemberLogin() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState('') // someone still waiting for their confirmation link
+  const [wait, setWait] = useState(0)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait(w => w - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
 
   // Already signed in: go straight to the account page.
   useEffect(() => {
     if (!supabase) return
     supabase.auth.getSession().then(({ data }) => { if (data.session) navigate('/member', { replace: true }) })
   }, [navigate])
+
+  async function resendConfirmation(email) {
+    if (!supabase || wait > 0) return
+    setBusy(true); setError(''); setNotice('')
+    const { error: err } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/member` } })
+    setBusy(false)
+    if (err && (err.status === 429 || /rate limit|seconds/i.test(err.message || ''))) { setWait(RESEND_WAIT_SECONDS); return setError('Please wait a minute before asking for another email.') }
+    setWait(RESEND_WAIT_SECONDS)
+    // Same wording whether or not the email is waiting, so nobody can probe who has an account.
+    setNotice('If that email is waiting for confirmation, we have sent a new link. Check your spam or junk folder too.')
+    setUnconfirmedEmail(email)
+    setMode('signin')
+  }
 
   const switchTo = m => { setMode(m); setError(''); setNotice('') }
 
@@ -51,10 +74,15 @@ export default function MemberLogin() {
     if (mode === 'signin') {
       const { error: err } = await supabase.auth.signInWithPassword({ email, password })
       setBusy(false)
-      if (err) return setError(friendlyAuthError(err))
+      if (err) {
+        if (isUnconfirmedError(err)) setUnconfirmedEmail(email)
+        return setError(friendlyAuthError(err))
+      }
       navigate('/member', { replace: true })
       return
     }
+
+    if (mode === 'resend') { setBusy(false); return resendConfirmation(email) }
 
     if (mode === 'forgot') {
       await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/member/reset` })
@@ -89,11 +117,12 @@ export default function MemberLogin() {
     setBusy(false)
     if (err) return setError(friendlyAuthError(err))
     if (data.session) return navigate('/member', { replace: true }) // email confirmation switched off
+    setUnconfirmedEmail(email)
     setNotice('Almost done. We have sent a confirmation link to your email. Open it, then sign in. The secretary will then verify your details and activate your card.')
     setMode('signin')
   }
 
-  const title = { signin: 'Member login', signup: 'Create your member account', forgot: 'Reset your password' }[mode]
+  const title = { signin: 'Member login', signup: 'Create your member account', forgot: 'Reset your password', resend: 'Resend confirmation email' }[mode]
 
   return (
     <>
@@ -109,6 +138,14 @@ export default function MemberLogin() {
         {/* Staff sign-in lives here, off to the side, so the public header stays uncluttered */}
         <p className="mb-2 text-right text-sm"><Link to="/admin/login" className="font-medium text-brand/80 hover:text-brand hover:underline">Admin sign-in →</Link></p>
         {notice && <p role="status" className="mb-4 text-sm bg-gold/20 border border-gold p-3 rounded">{notice}</p>}
+        {unconfirmedEmail && mode === 'signin' && (
+          <p className="mb-4 text-sm">
+            Waiting for the confirmation email to {unconfirmedEmail}?{' '}
+            <button type="button" disabled={busy || wait > 0} onClick={() => resendConfirmation(unconfirmedEmail)} className="font-medium text-brand underline disabled:no-underline disabled:opacity-60">
+              {wait > 0 ? `Send again in ${wait}s` : 'Send it again'}
+            </button>
+          </p>
+        )}
         <form onSubmit={submit} className="space-y-5 rounded-md border border-brand/10 bg-white p-6 shadow-sm md:p-8" key={mode}>
           {!isSupabaseConfigured && <p className="text-sm bg-gold/20 p-3 rounded">Sign-in is not available right now.</p>}
 
@@ -139,7 +176,7 @@ export default function MemberLogin() {
 
           <Field label="Email"><input name="email" required type="email" autoComplete={mode === 'signup' ? 'email' : 'username'} className={field} /></Field>
 
-          {mode !== 'forgot' && (
+          {mode !== 'forgot' && mode !== 'resend' && (
             <Field label="Password" hint={mode === 'signup' ? `At least ${MIN_PASSWORD} characters.` : undefined}>
               <PasswordInput name="password" required minLength={mode === 'signup' ? MIN_PASSWORD : undefined}
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} className={field} />
@@ -156,12 +193,13 @@ export default function MemberLogin() {
           {error && <p role="alert" className="text-sm text-red-700 bg-red-50 p-3 rounded">{error}</p>}
 
           <button disabled={busy || !isSupabaseConfigured} className="w-full rounded-sm bg-gold px-6 py-3 font-semibold text-brand-dark transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:opacity-60 sm:w-auto">
-            {busy ? 'Please wait…' : { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link' }[mode]}
+            {busy ? 'Please wait…' : { signin: 'Sign in', signup: 'Create account', forgot: 'Send reset link', resend: 'Send confirmation link' }[mode]}
           </button>
 
           <div className="text-sm space-y-1 pt-1">
             {mode === 'signin' && <>
               <p><button type="button" onClick={() => switchTo('forgot')} className="text-brand underline">Forgot your password?</button></p>
+              <p>Did not get the confirmation email? <button type="button" onClick={() => switchTo('resend')} className="text-brand underline">Send it again</button></p>
               <p>New to the site? <button type="button" onClick={() => switchTo('signup')} className="text-brand underline font-medium">Create a member account</button></p>
             </>}
             {mode !== 'signin' && <p><button type="button" onClick={() => switchTo('signin')} className="text-brand underline">Back to sign in</button></p>}
