@@ -404,7 +404,7 @@ export const funeralCover = {
     { label: 'Children', amount: 1500000, note: 'per child, up to four children' },
     { label: 'Parents and parents-in-law', amount: 1000000, note: 'per person, up to four people in total—the principal member’s two parents and the spouse’s two parents' },
   ],
-  paymentNote: 'MTN MoMoPay, Airtel Pay or Standard Chartered bank transfer. Details are below.',
+  paymentNote: 'MTN MoMoPay, Airtel Pay or ABSA bank transfer. Details are below.',
   contactEmail: null,     // TODO: scheme secretary email; falls back to the association email
 }
 
