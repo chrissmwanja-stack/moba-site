@@ -2,7 +2,7 @@
   "version": 1,
   "include": ["/*"],
   "exclude": [
-    "/assets/*", "/newsletters/*",
+    "/assets/*", "/google72e7f8d0ac4ca46a", "/google72e7f8d0ac4ca46a.html", "/newsletters/*",
     "/*.webp", "/*.jpg", "/*.jpeg", "/*.png", "/*.svg", "/*.ico", "/*.gif",
     "/*.pdf", "/*.xml", "/*.txt", "/*.json", "/*.js", "/*.mjs", "/*.css", "/*.woff", "/*.woff2"
   ]
