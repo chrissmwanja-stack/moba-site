@@ -59,7 +59,7 @@ test('Group Last Expense Insurance shows the approved benefits and payment detai
   await expect(main).toContainText('the principal member’s two parents and the spouse’s two parents')
   await expect(main).toContainText('777888')
   await expect(main).toContainText('4365142')
-  await expect(main).toContainText('0102886324900')
+  await expect(main).toContainText('6012288628')
 })
 
 test('Contact deep links preselect the requested topic', async ({ page }) => {
