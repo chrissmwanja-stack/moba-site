@@ -9,6 +9,8 @@ export const newsPath = n => `/news/${newsSlug(n)}`
 
 // Current newsletters are published with news, not taken from the historical archives.
 export const isNewsletter = item => item?.category === 'Newsletter'
+// Flipbook editions are static pages under public/newsletters/.
+export const isFlipbook = to => String(to || '').startsWith('/newsletters/')
 export const newsAndEvents = list => list.filter(item => !isNewsletter(item))
 
 // `body` can be an array of paragraphs, or one string with blank lines between paragraphs.

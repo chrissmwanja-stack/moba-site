@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import NewsCard, { readingMinutes } from '../components/NewsCard.jsx'
 import { useContent } from '../lib/siteContent.js'
 import { formatDate } from '../lib/format.js'
-import { newsSlug, bodyParagraphs, newsAndEvents } from '../lib/news.js'
+import { newsSlug, bodyParagraphs, newsAndEvents, isFlipbook } from '../lib/news.js'
 import { safeUrl } from '../lib/safeUrl.js'
 
 const button =
@@ -89,12 +89,16 @@ export default function NewsArticle() {
           </div>
         )}
         {link && safeUrl(link.to) && (
-          <Link
-            to={safeUrl(link.to)}
-            className="inline-block mt-8 bg-gold text-brand-dark font-semibold px-6 py-3 rounded-md hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-          >
-            {link.label}
-          </Link>
+          // The flipbooks are plain HTML files outside the app, so they need a full page load.
+          isFlipbook(link.to) ? (
+            <a href={safeUrl(link.to)} className="inline-block mt-8 bg-gold text-brand-dark font-semibold px-6 py-3 rounded-md hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              {link.label || 'Read the flipbook'}
+            </a>
+          ) : (
+            <Link to={safeUrl(link.to)} className="inline-block mt-8 bg-gold text-brand-dark font-semibold px-6 py-3 rounded-md hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              {link.label}
+            </Link>
+          )
         )}
 
         <div className="mt-10 pt-6 border-t border-brand/10 flex flex-wrap items-center gap-3">

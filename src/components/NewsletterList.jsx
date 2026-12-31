@@ -1,5 +1,5 @@
 import { formatDate } from '../lib/format.js'
-import { isNewsletter } from '../lib/news.js'
+import { isFlipbook, isNewsletter } from '../lib/news.js'
 import { safeUrl } from '../lib/safeUrl.js'
 
 // One headline per line in the admin "What's inside" box.
@@ -66,6 +66,7 @@ function Featured({ item }) {
   const file = safeUrl(item.file)
   const cover = safeUrl(item.image)
   const highlights = lines(item.highlights)
+  const flipbook = isFlipbook(item.link?.to) ? safeUrl(item.link.to) : null
 
   return (
     <div className="border-t-4 border-gold bg-brand text-white">
@@ -99,7 +100,12 @@ function Featured({ item }) {
           )}
 
           <div className="flex flex-wrap gap-3 pt-1.5">
-            <a href={file} target="_blank" rel="noopener noreferrer" className={readButton}>
+            {flipbook && (
+              <a href={flipbook} className={readButton}>
+                Read the flipbook<span className="sr-only">: {item.title}</span>
+              </a>
+            )}
+            <a href={file} target="_blank" rel="noopener noreferrer" className={flipbook ? downloadButton : readButton}>
               Read PDF<span className="sr-only">: {item.title}</span>
             </a>
             <a href={file} download target="_blank" rel="noopener noreferrer" className={downloadButton}>
